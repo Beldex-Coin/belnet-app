@@ -199,4 +199,37 @@ void main() {
     expect(pruneRouteStatus('not json'), isNull);
     expect(pruneRouteStatus('{"running":false}'), isNull);
   });
+
+  test('paths: every live path, active first, then exit, then general', () {
+    final r = RouteSnapshot.fromStatus(
+      dumpStatus(
+        paths: [
+          path('established', [('g1', '5.1.1.1'), ('g2', '51.1.1.1')]),
+          path('building', [('g3', '8.8.8.8')]),
+          path('timeout', [('zz', '8.8.4.4')]),
+        ],
+        remoteSessions: [
+          {
+            'readyToSend': true,
+            'paths': [
+              path('building', [('b1', '95.1.1.1')]),
+              path('established', [('e1', '5.2.2.2'), ('e2', '51.2.2.2')]),
+            ],
+          },
+        ],
+      ),
+      db: db,
+    );
+    expect(r.paths.length, 4); // timed-out path left out
+    expect(r.paths.first.active, isTrue);
+    expect(r.paths.first.toExit, isTrue);
+    expect(r.paths.first.hops.map((h) => h.router), ['e1', 'e2']);
+    expect(r.paths[1].hops.single.router, 'b1');
+    expect(r.paths[1].building, isTrue);
+    expect(r.paths[2].toExit, isFalse);
+    expect(r.paths[2].established, isTrue);
+    expect(r.paths[3].hops.single.router, 'g3');
+    expect(r.paths.where((p) => p.active).length, 1);
+    expect(r.paths[2].hops.first.country?.code, 'DE');
+  });
 }

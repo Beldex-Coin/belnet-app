@@ -279,11 +279,14 @@ class _SharedGlobeLayerState extends State<SharedGlobeLayer>
           wrapLongitude(_fromLon + angleDelta(_fromLon, lon) * e);
     }
 
-    var targetOpacity = 1.0;
+    // At Home this layer must end up hidden: Home draws its own map, and
+    // any part of this globe left visible shows around the bottom bar.
+    // (The target used to be 1 until the hide delay had passed, so the
+    // ticker could stop right after arriving and never fade out.)
+    final targetOpacity = _home ? 0.0 : 1.0;
     if (_home && _t >= 1) {
       _sinceArrival += dt;
       if (_sinceArrival > _hideDelay) {
-        targetOpacity = 0;
         _opacity = math.max(0.0, _opacity - dt / _fadeSeconds);
       }
     }

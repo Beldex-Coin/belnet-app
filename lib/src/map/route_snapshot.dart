@@ -30,6 +30,42 @@ class RouteHop {
   int get hashCode => Object.hash(router, ip, country);
 }
 
+/// One onion path reported by the daemon (for the Hops screen).
+@immutable
+class RoutePath {
+  const RoutePath({
+    required this.status,
+    required this.hops,
+    required this.toExit,
+    required this.active,
+  });
+
+  /// Daemon state: "building", "established", "timeout", "expired", ...
+  final String status;
+  final List<RouteHop> hops;
+
+  /// The path belongs to a session with the exit node (.bdx), i.e. it can
+  /// carry internet traffic; otherwise it is a general BelNet path.
+  final bool toExit;
+
+  /// The path the map / tunnel uses for traffic (see activeHops).
+  final bool active;
+
+  bool get established => status == 'established';
+  bool get building => status == 'building';
+
+  @override
+  bool operator ==(Object other) =>
+      other is RoutePath &&
+      other.status == status &&
+      other.toExit == toExit &&
+      other.active == active &&
+      listEquals(other.hops, hops);
+
+  @override
+  int get hashCode => Object.hash(status, toExit, active, Object.hashAll(hops));
+}
+
 /// What the daemon's full status says about the onion route, reduced to
 /// what the map needs.
 @immutable
@@ -39,6 +75,7 @@ class RouteSnapshot {
     required this.knownHops,
     required this.routeReady,
     required this.activePathEstablished,
+    this.paths = const [],
   });
 
   static const RouteSnapshot empty = RouteSnapshot(
@@ -47,6 +84,10 @@ class RouteSnapshot {
     routeReady: false,
     activePathEstablished: false,
   );
+
+  /// Every building or established path, the active one first, then the
+  /// other paths to the exit, then general paths.
+  final List<RoutePath> paths;
 
   /// Hops of the path that carries (or will carry) traffic to the exit,
   /// first hop first.
@@ -70,7 +111,8 @@ class RouteSnapshot {
       other.routeReady == routeReady &&
       other.activePathEstablished == activePathEstablished &&
       listEquals(other.activeHops, activeHops) &&
-      listEquals(other.knownHops, knownHops);
+      listEquals(other.knownHops, knownHops) &&
+      listEquals(other.paths, paths);
 
   @override
   int get hashCode => Object.hash(routeReady, activePathEstablished,
@@ -160,7 +202,45 @@ class RouteSnapshot {
     }
 
     final established = active?['status'] == 'established';
+
+    // All live paths, for the Hops screen.
+    final livePaths = <RoutePath>[];
+    void addPaths(List<Map> list, bool toExit) {
+      for (final p in list) {
+        final state = p['status']?.toString() ?? '';
+        if (state != 'building' && state != 'established') continue;
+        final hops = <RouteHop>[];
+        for (final h in _list(p['hops'])) {
+          final hop = hopOf(h);
+          if (hop != null) hops.add(hop);
+        }
+        if (hops.isEmpty) continue;
+        livePaths.add(RoutePath(
+          status: state,
+          hops: List.unmodifiable(hops),
+          toExit: toExit,
+          active: identical(p, active),
+        ));
+      }
+    }
+
+    addPaths(exitPaths, true);
+    addPaths(otherPaths, false);
+    // Stable order: active, exit (ready, building), general (ready, building).
+    int rank(RoutePath p) => p.active
+        ? 0
+        : (p.toExit ? (p.established ? 1 : 2) : (p.established ? 3 : 4));
+    final ordered = [
+      for (var r = 0; r <= 4; r++)
+        for (final p in livePaths)
+          if (rank(p) == r) p,
+    ];
+    livePaths
+      ..clear()
+      ..addAll(ordered);
+
     return RouteSnapshot(
+      paths: List.unmodifiable(livePaths),
       activeHops: List.unmodifiable(activeHops),
       knownHops: List.unmodifiable(known.values),
       // A finished path towards the exit counts as a found route even

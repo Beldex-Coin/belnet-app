@@ -307,7 +307,7 @@ class _MyWidgetState extends State<AboutPage> with SingleTickerProviderStateMixi
                                   appModel.darkTheme ? Colors.white : Colors.black),
                         ),
                         Text(
-                          """BelNet conceals your IP. Thus, your browsing history remains confidential and inaccessible to the destination website and third parties. However, you may still be shown ads that aren’t relevant to your browsing history.""",
+                          """BelNet dVPN includes an optional ad blocker. When you turn it on, it blocks ads while you browse through using BelNet. BelNet also conceals your IP address, so your browsing history stays private from the sites you visit and from third parties. If the ad blocker is off, you may still see ads, but they won’t be based on your browsing history.""",
                           style: TextStyle(
                               fontSize:14,// mHeight * 0.056 / 3,
                               fontFamily: "Poppins",

@@ -127,6 +127,13 @@ flutter:
     - family: Conthrax
       fonts:
         - asset: assets/fonts/Conthrax-SemiBold.otf
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter_18pt-Regular.ttf
+    - family: RobotoMono
+      fonts:
+        - asset: assets/fonts/RobotoMono-Light.ttf
+          weight: 300
     - family: JetBrainsMono
       fonts:
         - asset: assets/fonts/JetBrainsMono-Regular.ttf

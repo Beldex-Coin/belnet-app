@@ -610,17 +610,20 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                       child: SvgPicture.asset(
                           'assets/images/dark_theme/belnet_onboard_logo.svg'),
                     ),
-                    const SizedBox(height: 18),
-                    // Tagline under the logo (design); shown on the splash
-                    // too.
+                    // The logo SVG already has empty space under the shield
+                    // (its drop-shadow area), so the tagline sits right
+                    // below it, as close as in the design.
+                    // Tagline under the logo (design): thin monospace,
+                    // smaller and dimmer; shown on the splash too.
                     const Text(
                       'Decentralised VPN by Beldex',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontFamily: 'JetBrainsMono',
-                        fontSize: 13.5,
-                        letterSpacing: 0.6,
-                        color: Color(0xffACACAC),
+                        fontFamily: 'RobotoMono',
+                        fontWeight: FontWeight.w300,
+                        fontSize: 11.5,
+                        letterSpacing: 0.3,
+                        color: Color(0xff9D9D9D),
                       ),
                     ),
                     const Spacer(flex: 10),
@@ -674,15 +677,16 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                     ),
                     const SizedBox(height: 22),
                     const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 24),
+                      padding: EdgeInsets.symmetric(horizontal: 16),
                       child: Text(
                         'Your traffic hops through Beldex Masternodes, so no one can see where you go',
                         textAlign: TextAlign.center,
+                        // Design: Inter, smaller, two lines.
                         style: TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 14,
-                          height: 1.4,
-                          color: Color(0xffA8A8A8),
+                          fontFamily: 'Inter',
+                          fontSize: 12.5,
+                          height: 1.45,
+                          color: Color(0xff9D9D9D),
                         ),
                       ),
                     ),

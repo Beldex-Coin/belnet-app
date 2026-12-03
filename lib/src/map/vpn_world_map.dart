@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:belnet_mobile/src/map/geo_location.dart';
 import 'package:belnet_mobile/src/map/globe_painter.dart';
 import 'package:belnet_mobile/src/map/globe_projection.dart';
 import 'package:belnet_mobile/src/map/map_projection.dart';
@@ -1233,32 +1232,6 @@ class _VpnWorldMapState extends State<VpnWorldMap>
     _animateTo(_focusTarget());
   }
 
-  // ---------------------------------------------------------------------
-  // Taps on markers
-
-  Offset? _markerScreen(_MarkerKind kind) {
-    final n = kind == _MarkerKind.origin ? _origin : _currentExitNormalized();
-    if (n == null) return null;
-    return _transform
-        .toScreen(Offset(n.dx * _mapSize.width, n.dy * _mapSize.height));
-  }
-
-  void _onTapUp(TapUpDetails details) {
-    if (_globeMix.value > 0) return;
-    final pos = details.localPosition;
-    _MarkerKind? hit;
-    var best = 30.0;
-    for (final kind in _MarkerKind.values) {
-      final s = _markerScreen(kind);
-      if (s == null) continue;
-      final d = (s - pos).distance;
-      if (d < best) {
-        best = d;
-        hit = kind;
-      }
-    }
-    setState(() => _selected = hit == _selected ? null : hit);
-  }
 
   // ---------------------------------------------------------------------
   // Build
@@ -1446,7 +1419,6 @@ class _VpnWorldMapState extends State<VpnWorldMap>
                           ),
                   ),
                 ),
-              if (_selected != null && !_globeScene) _buildPopup(palette),
               // Shadow under the app bar: the map fades into the bar colour
               // at the top, so no hard horizontal edge (design).
               Positioned(
@@ -1618,107 +1590,9 @@ class _VpnWorldMapState extends State<VpnWorldMap>
     );
   }
 
-  Widget _buildPopup(VpnMapPalette palette) {
-    final kind = _selected!;
-    final p = _provider!;
-    return Positioned.fill(
-      child: AnimatedBuilder(
-        animation: Listenable.merge([_tc, _exitMove]),
-        builder: (context, _) {
-          final at = _markerScreen(kind);
-          if (at == null) return const SizedBox.shrink();
-          const width = 220.0;
-          final double maxLeft =
-              math.max<double>(8.0, _viewport.width - width - 8);
-          final double left = (at.dx - width / 2).clamp(8.0, maxLeft);
-          final below = at.dy < _viewport.height * 0.55;
-          return Stack(
-            children: [
-              Positioned(
-                left: left,
-                top: below ? at.dy + 18 : null,
-                bottom: below ? null : _viewport.height - at.dy + 18,
-                width: width,
-                child: _MarkerPopup(
-                  dark: widget.darkTheme,
-                  accent: kind == _MarkerKind.origin
-                      ? palette.origin
-                      : (p.phase == VpnMapPhase.failed
-                          ? palette.failed
-                          : palette.exit),
-                  title: kind == _MarkerKind.origin
-                      ? 'Your location'
-                      : 'VPN exit server',
-                  rows: kind == _MarkerKind.origin
-                      ? _originRows(p)
-                      : _exitRows(p),
-                  onClose: () => setState(() => _selected = null),
-                ),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-
-  List<MapEntry<String, String>> _originRows(VpnMapProvider p) {
-    final loc = p.originalLocation;
-    return [
-      MapEntry('Public IP', p.originalIp ?? '—'),
-      MapEntry('Location',
-          loc?.displayName.isNotEmpty == true ? loc!.displayName : '—'),
-      if (loc?.region != null) MapEntry('Region', loc!.region!),
-      MapEntry('Status', p.tunnelActive ? 'Hidden by BelNet' : 'Exposed'),
-    ];
-  }
-
-  List<MapEntry<String, String>> _exitRows(VpnMapProvider p) {
-    final exit = p.exit;
-    final loc = exit.location;
-    final where = loc?.displayName.isNotEmpty == true
-        ? loc!.displayName
-        : (exit.country ?? '—');
-    return [
-      MapEntry('Exit node', exit.nodeName),
-      MapEntry('Location', where),
-      MapEntry('Exit IP', p.exitIp ?? '—'),
-      MapEntry('Status', _phaseLabel(p.phase)),
-      if (loc != null)
-        MapEntry(
-            'Source',
-            exit.locationIsLastKnown
-                ? 'Last known (${_sourceLabel(loc.source)})'
-                : _sourceLabel(loc.source)),
-    ];
-  }
 }
 
-String _phaseLabel(VpnMapPhase phase) {
-  switch (phase) {
-    case VpnMapPhase.connected:
-      return 'Connected';
-    case VpnMapPhase.connecting:
-      return 'Connecting…';
-    case VpnMapPhase.disconnecting:
-      return 'Disconnecting…';
-    case VpnMapPhase.failed:
-      return 'Connection failed';
-    case VpnMapPhase.disconnected:
-      return 'Selected, not connected';
-  }
-}
 
-String _sourceLabel(GeoLocationSource source) {
-  switch (source) {
-    case GeoLocationSource.nodeMetadata:
-      return 'Exit-node list';
-    case GeoLocationSource.builtInDefault:
-      return 'Default exit node';
-    case GeoLocationSource.ipLookup:
-      return 'IP geolocation';
-  }
-}
 
 /// Status block at the bottom-left of the map:
 ///
@@ -1967,109 +1841,6 @@ class _BlinkDotState extends State<_BlinkDot>
   }
 }
 
-class _MarkerPopup extends StatelessWidget {
-  const _MarkerPopup({
-    required this.dark,
-    required this.accent,
-    required this.title,
-    required this.rows,
-    required this.onClose,
-  });
-
-  final bool dark;
-  final Color accent;
-  final String title;
-  final List<MapEntry<String, String>> rows;
-  final VoidCallback onClose;
-
-  @override
-  Widget build(BuildContext context) {
-    final bg = dark ? const Color(0xF21A1A1A) : const Color(0xF7FFFFFF);
-    final fg = dark ? const Color(0xFFEBEBEB) : const Color(0xFF222222);
-    final muted = dark ? const Color(0xFF9A9A9A) : const Color(0xFF6B6B6B);
-    return Material(
-      color: Colors.transparent,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(12, 8, 6, 10),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: accent.withOpacity(0.6)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.25),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration:
-                      BoxDecoration(color: accent, shape: BoxShape.circle),
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontWeight: FontWeight.w600,
-                      fontSize: 12.5,
-                      color: fg,
-                    ),
-                  ),
-                ),
-                InkResponse(
-                  onTap: onClose,
-                  radius: 16,
-                  child: Padding(
-                    padding: const EdgeInsets.all(4),
-                    child: Icon(Icons.close, size: 15, color: muted),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            for (final row in rows)
-              Padding(
-                padding: const EdgeInsets.only(top: 3, right: 6),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: 66,
-                      child: Text(
-                        row.key,
-                        style: TextStyle(
-                            fontFamily: 'Poppins', fontSize: 10.5, color: muted),
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        row.value,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            fontFamily: 'Poppins', fontSize: 10.5, color: fg),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 /// Zoom in / zoom out / recenter: separate square buttons, as designed.
 class _MapControls extends StatelessWidget {

@@ -1190,10 +1190,19 @@ class _VpnWorldMapState extends State<VpnWorldMap>
     _userMoved = true;
   }
 
-  void _zoomBy(double factor) {
+  static const double _minScale = 1.0;
+
+  /// Whether the buttons can still zoom in / out (disabled at the limits).
+  bool get _canZoomIn => _transform.scale < _maxScale - 0.01;
+  bool get _canZoomOut => _transform.scale > _minScale + 0.01;
+
+  /// Zooms by [factor] keeping [focal] (default: the view centre) in place.
+  void _zoomBy(double factor, {Offset? focal}) {
     final t = _transform;
-    final newScale = (t.scale * factor).clamp(1.0, _maxScale);
-    final centre = Offset(_viewport.width / 2, _viewport.height / 2);
+    final newScale = (t.scale * factor).clamp(_minScale, _maxScale);
+    if ((newScale - t.scale).abs() < 0.001) return; // at the limit
+    final centre =
+        focal ?? Offset(_viewport.width / 2, _viewport.height / 2);
     final mapCentre = t.toMap(centre);
     final target = MapViewTransform.clamp(
       MapViewTransform(newScale, centre - mapCentre * newScale),
@@ -1202,6 +1211,20 @@ class _VpnWorldMapState extends State<VpnWorldMap>
     );
     _userMoved = true;
     _animateTo(target);
+  }
+
+  // Double tap: zoom in 2x on the tapped point; at full zoom, back to the
+  // normal view.
+  Offset? _doubleTapAt;
+
+  void _onDoubleTap() {
+    if (_globeMix.value > 0) return;
+    final at = _doubleTapAt;
+    if (_canZoomIn) {
+      _zoomBy(2.0, focal: at);
+    } else {
+      _recenter();
+    }
   }
 
   void _recenter() {
@@ -1287,7 +1310,8 @@ class _VpnWorldMapState extends State<VpnWorldMap>
         final flatOpacity = _DerivedAnimation(_globeMix, () => 1 - _fadeMix);
         return GestureDetector(
           behavior: HitTestBehavior.translucent,
-          onTapUp: _onTapUp,
+          onDoubleTapDown: (d) => _doubleTapAt = d.localPosition,
+          onDoubleTap: _onDoubleTap,
           child: Stack(
             clipBehavior: Clip.hardEdge,
             children: [
@@ -1308,7 +1332,19 @@ class _VpnWorldMapState extends State<VpnWorldMap>
                         Positioned.fill(
                             child: ColoredBox(color: palette.ocean)),
                         if (data != null && !_mapSize.isEmpty)
-                          Positioned.fill(child: _buildInteractive(data, palette)),
+                          // Drag to move, pinch / two-finger zoom, mouse or
+                          // trackpad scroll to zoom (InteractiveViewer); not
+                          // while the globe is showing.
+                          Positioned.fill(
+                            child: AnimatedBuilder(
+                              animation: _globeMix,
+                              builder: (context, child) => IgnorePointer(
+                                ignoring: _globeMix.value > 0,
+                                child: child,
+                              ),
+                              child: _buildInteractive(data, palette),
+                            ),
+                          ),
                         // Vignette: the map fades into the edges (design).
                         Positioned.fill(
                           child: IgnorePointer(
@@ -1477,11 +1513,16 @@ class _VpnWorldMapState extends State<VpnWorldMap>
                       child: child,
                     ),
                   ),
-                  child: _MapControls(
-                    dark: widget.darkTheme,
-                    onZoomIn: () => _zoomBy(1.6),
-                    onZoomOut: () => _zoomBy(1 / 1.6),
-                    onRecenter: _recenter,
+                  // Rebuilt as the view changes so + / - are disabled at the
+                  // zoom limits.
+                  child: ValueListenableBuilder<Matrix4>(
+                    valueListenable: _tc,
+                    builder: (context, _, __) => _MapControls(
+                      dark: widget.darkTheme,
+                      onZoomIn: _canZoomIn ? () => _zoomBy(1.6) : null,
+                      onZoomOut: _canZoomOut ? () => _zoomBy(1 / 1.6) : null,
+                      onRecenter: _recenter,
+                    ),
                   ),
                 ),
               ),
@@ -1497,8 +1538,12 @@ class _VpnWorldMapState extends State<VpnWorldMap>
     return InteractiveViewer(
       transformationController: _tc,
       constrained: false,
-      minScale: 1.0,
+      minScale: _minScale,
       maxScale: _maxScale,
+      panEnabled: true,
+      scaleEnabled: true,
+      // Mouse wheel / trackpad scroll zooms (pinch handles touch).
+      trackpadScrollCausesScale: true,
       boundaryMargin: EdgeInsets.zero,
       clipBehavior: Clip.none,
       onInteractionStart: _onInteractionStart,
@@ -2036,17 +2081,23 @@ class _MapControls extends StatelessWidget {
   });
 
   final bool dark;
-  final VoidCallback onZoomIn;
-  final VoidCallback onZoomOut;
+
+  /// null: disabled (zoom limit reached).
+  final VoidCallback? onZoomIn;
+  final VoidCallback? onZoomOut;
   final VoidCallback onRecenter;
 
   @override
   Widget build(BuildContext context) {
     final s = VpnHomeStyle.of(dark);
-    Widget button(IconData icon, String tooltip, VoidCallback onTap) {
+    Widget button(IconData icon, String tooltip, VoidCallback? onTap) {
       return Tooltip(
         message: tooltip,
-        child: Material(
+        child: AnimatedOpacity(
+          // Dimmed and inactive at the zoom limit.
+          opacity: onTap == null ? 0.35 : 1,
+          duration: const Duration(milliseconds: 150),
+          child: Material(
           color: s.controlFill,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(2),
@@ -2061,6 +2112,7 @@ class _MapControls extends StatelessWidget {
               child: Icon(icon, size: 16, color: s.controlIcon),
             ),
           ),
+        ),
         ),
       );
     }

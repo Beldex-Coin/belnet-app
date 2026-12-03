@@ -710,10 +710,7 @@ class _ConnectButton extends StatelessWidget {
         icon = s.disconnectIcon;
         break;
       case VpnMapPhase.connecting:
-      case VpnMapPhase.disconnecting:
-        label = phase == VpnMapPhase.connecting
-            ? 'CONNECTING'
-            : 'DISCONNECTING';
+        label = 'CONNECTING';
         fill = [s.busyFill, s.busyFill];
         border = s.busyBorder;
         icon = s.text;
@@ -721,13 +718,16 @@ class _ConnectButton extends StatelessWidget {
         enabled = false;
         glow = false;
         break;
+      case VpnMapPhase.disconnecting:
       case VpnMapPhase.disconnected:
       case VpnMapPhase.failed:
+        // Disconnecting shows CONNECT straight away (no "DISCONNECTING"
+        // step); it only accepts a tap once the disconnect has finished.
         label = 'CONNECT';
         fill = s.connectFill;
         border = s.connectBorder;
         icon = s.connectIcon;
-        enabled = !busy;
+        enabled = phase != VpnMapPhase.disconnecting && !busy;
         break;
     }
 

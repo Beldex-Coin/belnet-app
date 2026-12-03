@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Resource shrinking can't see resources referenced by name from Dart, e.g.
+     awesome_notifications "resource://drawable/res_notification_app_icon".
+     Keep them explicitly. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/res_notification_app_icon,@drawable/launch_background,@drawable/launch_image,@raw/splash_screen,@mipmap/*" />

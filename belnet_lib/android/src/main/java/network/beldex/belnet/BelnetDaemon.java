@@ -135,36 +135,46 @@ public class BelnetDaemon extends VpnService{
   private final Object nativeLock = new Object();
   private volatile boolean stopping = false;
 
+  /** Stop() already requested for this session (disconnect() can be called
+   * again, e.g. from onDestroy, while the first Stop() is still running). */
+  private final java.util.concurrent.atomic.AtomicBoolean stopIssued =
+      new java.util.concurrent.atomic.AtomicBoolean(false);
+
   /** GetStatus(), or null while stopping / not running. Never throws. */
   public String SafeGetStatus() {
-    synchronized (nativeLock) {
-      if (stopping || impl == null) return null;
-      try {
-        return IsRunning() ? GetStatus() : null;
-      } catch (Throwable t) {
-        Log.w(LOG_TAG, "GetStatus failed: " + t);
-        return null;
-      }
+    // No lock here: these reads run on the main thread (status feed, map,
+    // method channel), and waiting on a lock held by a slow native call
+    // froze the UI ("Disconnect does nothing") until Android killed the app.
+    // The stopping flag is set on the main thread before Stop(), so no read
+    // can start once a disconnect has begun.
+    if (stopping || impl == null) return null;
+    try {
+      return IsRunning() ? GetStatus() : null;
+    } catch (Throwable t) {
+      Log.w(LOG_TAG, "GetStatus failed: " + t);
+      return null;
     }
   }
 
   /** DumpStatus(), or null while stopping / not running. Never throws. */
   public String SafeDumpStatus() {
-    synchronized (nativeLock) {
-      if (stopping || impl == null) return null;
-      try {
-        return IsRunning() ? DumpStatus() : null;
-      } catch (Throwable t) {
-        Log.w(LOG_TAG, "DumpStatus failed: " + t);
-        return null;
-      }
+    if (stopping || impl == null) return null; // no lock: see SafeGetStatus
+    try {
+      return IsRunning() ? DumpStatus() : null;
+    } catch (Throwable t) {
+      Log.w(LOG_TAG, "DumpStatus failed: " + t);
+      return null;
     }
   }
 
-  /** IsRunning(), false while stopping. Never throws. */
-  public boolean SafeIsRunning() {
+  /**
+   * Raw IsRunning() under the native lock (true while a stop is still in
+   * progress), false when there is no native context. For the teardown
+   * threads, which must not race connect()'s Free()/Obtain().
+   */
+  private boolean nativeRunning() {
     synchronized (nativeLock) {
-      if (stopping || impl == null) return false;
+      if (impl == null) return false;
       try {
         return IsRunning();
       } catch (Throwable t) {
@@ -172,6 +182,17 @@ public class BelnetDaemon extends VpnService{
       }
     }
   }
+
+  /** IsRunning(), false while stopping. Never throws. */
+  public boolean SafeIsRunning() {
+    if (stopping || impl == null) return false; // no lock: see SafeGetStatus
+    try {
+      return IsRunning();
+    } catch (Throwable t) {
+      return false;
+    }
+  }
+
 
   ByteBuffer impl = null;
   ParcelFileDescriptor iface;
@@ -281,12 +302,20 @@ public class BelnetDaemon extends VpnService{
       return;
     mLastNetworkChangeMs = now;
     Log.d(LOG_TAG, "underlying network change (" + why + ")");
-    if (IsRunning()) {
+    // Disconnecting takes the VPN down, which itself is a network change:
+    // never call into the daemon then (GetUDPSocket() on a router being torn
+    // down crashed the app natively).
+    if (!stopping && nativeRunning()) {
       new Thread(
           () -> {
             try {
-              m_UDPSocket = GetUDPSocket();
-              protect(m_UDPSocket);
+              // Never hold the native lock across this call (it can be slow
+              // and would block the main thread's connect / disconnect).
+              if (stopping || impl == null || !IsRunning()) return;
+              int sock = GetUDPSocket();
+              if (stopping) return;
+              m_UDPSocket = sock;
+              protect(sock);
               Log.d(LOG_TAG, "re-protected UDP socket after network change");
             } catch (Throwable t) {
               Log.w(LOG_TAG, "re-protect after network change failed: " + t);
@@ -445,6 +474,7 @@ public class BelnetDaemon extends VpnService{
         }
         impl = Obtain();
         stopping = false;
+        stopIssued.set(false);
       }
       if (impl == null) {
         Log.e(LOG_TAG, "got nullptr when creating llarp::Context in jni");
@@ -595,22 +625,29 @@ public class BelnetDaemon extends VpnService{
 
   private void disconnect() {
     boolean running = false;
-    // Waits for any status read in progress, then blocks new ones (see
-    // SafeGetStatus) before the router is torn down.
-    synchronized (nativeLock) {
-      stopping = true;
-      try {
-        running = impl != null && IsRunning();
-      } catch (Throwable t) {
-        Log.e(LOG_TAG, "IsRunning() threw during disconnect: " + t);
-      }
-      if (running) {
-        try {
-          Stop();
-        } catch (Throwable t) {
-          Log.e(LOG_TAG, "Stop() threw during disconnect: " + t);
-        }
-      }
+    // Blocks new status reads (see SafeGetStatus) before the router is torn
+    // down. Set on this (main) thread, where those reads also run.
+    stopping = true;
+    try {
+      running = impl != null && IsRunning();
+    } catch (Throwable t) {
+      Log.e(LOG_TAG, "IsRunning() threw during disconnect: " + t);
+    }
+    if (running && stopIssued.compareAndSet(false, true)) {
+      // Stop() off the main thread: it can take a while on some devices /
+      // networks, and blocking the main thread here froze the UI after
+      // Disconnect until Android terminated the app. The teardown threads
+      // below already wait for the daemon to stop.
+      new Thread(
+          () -> {
+            try {
+              Stop();
+            } catch (Throwable t) {
+              Log.e(LOG_TAG, "Stop() threw during disconnect: " + t);
+            }
+          },
+          "belnet-stop")
+          .start();
     }
 
     // Make sure the tun interface actually goes down.
@@ -647,12 +684,8 @@ public class BelnetDaemon extends VpnService{
           () -> {
             // Like the plain-tun path: give a graceful stop up to 4 s.
             for (int i = 0; daemonWasRunning && i < 16; i++) {
-              try {
-                if (!IsRunning())
-                  break;
-              } catch (Throwable t) {
+              if (!nativeRunning())
                 break;
-              }
               SystemClock.sleep(250);
             }
             adBlockSession.close();
@@ -669,12 +702,8 @@ public class BelnetDaemon extends VpnService{
             () -> {
               // Wait up to 4s for the daemon to stop gracefully.
               for (int i = 0; i < 16; i++) {
-                try {
-                  if (!IsRunning())
-                    break;
-                } catch (Throwable t) {
+                if (!nativeRunning())
                   break;
-                }
                 SystemClock.sleep(250);
               }
               closeTunFd(fd);
@@ -767,7 +796,8 @@ public class BelnetDaemon extends VpnService{
         () -> {
           String unmapResult;
           try {
-            unmapResult = Unmap(newNode);
+            // Not while the daemon is being stopped (native teardown).
+            unmapResult = stopping || !nativeRunning() ? null : Unmap(newNode);
           } catch (Throwable t) {
             Log.e(LOG_TAG, "Unmap(" + newNode + ") threw: " + t);
             unmapResult = null;

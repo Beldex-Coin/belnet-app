@@ -233,7 +233,7 @@ String capitalizeFirstLetter(String value) {
             padding: const EdgeInsets.only(left: 18),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: Text('1.4.1',
+              child: Text('1.4.2',
                   style: style.body(size: 12, color: style.labelColor)),
             ),
           ),

@@ -191,7 +191,7 @@ void _loadToggleValue() async {
 
 /// For the settings screen navigation 
 
-enum SettingsView { general, splitTunneling, adBlocker }
+enum SettingsView { general, splitTunneling, adBlocker, hops }
 
 class SettingsProvider with ChangeNotifier {
   SettingsView _currentView = SettingsView.general;
@@ -210,6 +210,11 @@ class SettingsProvider with ChangeNotifier {
 
   void showAdBlocker() {
     _currentView = SettingsView.adBlocker;
+    notifyListeners();
+  }
+
+  void showHops() {
+    _currentView = SettingsView.hops;
     notifyListeners();
   }
 }

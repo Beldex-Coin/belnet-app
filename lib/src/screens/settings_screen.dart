@@ -7,6 +7,7 @@ import 'package:belnet_mobile/src/utils/show_toast.dart';
 import 'package:belnet_mobile/src/vpn_controller.dart';
 import 'package:belnet_mobile/src/widget/aboutpage.dart';
 import 'package:belnet_mobile/src/screens/ad_blocker_screen.dart';
+import 'package:belnet_mobile/src/screens/hops_screen.dart';
 import 'package:belnet_mobile/src/widget/block_malware_setting_tile.dart';
 import 'package:belnet_mobile/src/widget/nointernet_connection.dart';
 import 'package:flutter/material.dart';
@@ -102,9 +103,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                     padding: const EdgeInsets.symmetric(horizontal:  8.0),
                                     child: Text(switch (provider.currentView) {
                                       SettingsView.adBlocker => 'Ad Blocker',
+                                      SettingsView.hops => 'Hops',
                                       _ => 'Split Tunneling',
                                     },style: TextStyle(fontFamily: 'Poppins',fontSize: 16),),
-                                  )
+                                  ),
+                                  if (provider.currentView == SettingsView.hops) ...[
+                                    const Spacer(),
+                                    const HopsLiveBadge(),
+                                  ],
                                 ],
                               ),
                             ): SizedBox.shrink(),
@@ -128,6 +134,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 SettingsView.general => GeneralSettingsView(onSplitTunnelingTap: provider.showSplitTunneling),
                 SettingsView.splitTunneling => SplitTunnelingScreen(allApps: allApps,),
                 SettingsView.adBlocker => const AdBlockerScreen(),
+                SettingsView.hops => const HopsScreen(),
               },
             ),
           ),
@@ -382,6 +389,11 @@ class _GeneralSettingsViewState extends State<GeneralSettingsView> {
 
            // Malware-filtering DNS for the next connection.
            const BlockMalwareSettingTile(),
+
+           SizedBox(height: 8,),
+
+           // Live onion paths: the masternodes traffic is routed through.
+           HopsSettingsRow(onTap: provider.showHops),
 
            Padding(
              padding: const EdgeInsets.symmetric(vertical: 10.0),

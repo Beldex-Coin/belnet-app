@@ -42,6 +42,7 @@ to build the project with flutter:
     
 if succesful it will produce an apk at `build/app/outputs/flutter-apk/app-debug.apk` which you can run
 
+
 ## cleaning
 
 to make the workspace pristine use:

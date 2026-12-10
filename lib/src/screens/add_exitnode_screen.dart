@@ -138,6 +138,9 @@ class _CustomAddExitNodeDialogState extends State<CustomAddExitNodeDialog> {
                 controller: _exitNodeController,
                 maxLength: 56, // shows counter + restricts input
                 inputFormatters: [
+                  // No spaces (typed or pasted): exit node addresses never
+                  // contain whitespace.
+                  FilteringTextInputFormatter.deny(RegExp(r'\s')),
                   LengthLimitingTextInputFormatter(56),
                  ],
                 style: TextStyle(color: Color(0xff00DC00)),

@@ -1,4 +1,4 @@
-import 'package:clipboard/clipboard.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/src/foundation/key.dart';
@@ -8,6 +8,8 @@ import 'package:glass_kit/glass_kit.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../map/shared_globe.dart';
+import '../map/vpn_home_style.dart';
 import '../model/theme_set_provider.dart';
 
 class AboutPage extends StatefulWidget {
@@ -83,9 +85,10 @@ class _MyWidgetState extends State<AboutPage> with SingleTickerProviderStateMixi
                                     3,
                                 //fontWeight: FontWeight.w900,
                                 fontFamily: 'Conthrax',
+                                // Light: grey ABOUT + black BELNET (design).
                                 color: appModel.darkTheme
                                     ? Color(0xff8D8D8D)
-                                    : Colors.black),
+                                    : Color(0xffA1A1A1)),
                             children: [
                           TextSpan(
                               text: ' BELNET',
@@ -96,7 +99,7 @@ class _MyWidgetState extends State<AboutPage> with SingleTickerProviderStateMixi
                                           3,
                                   //fontWeight: FontWeight.w900,
                                   fontFamily: 'Conthrax',
-                                  color:appModel.darkTheme ? const Color(0xffEBEBEB) : Color(0xff00B400)))
+                                  color:appModel.darkTheme ? const Color(0xffEBEBEB) : Color(0xff222222)))
                         ])),
                     
                   ],
@@ -120,14 +123,20 @@ class _MyWidgetState extends State<AboutPage> with SingleTickerProviderStateMixi
             )
           ],
         ),
-        body: Container(
-            // color: Colors.black,
-              decoration: BoxDecoration(
-                image: DecorationImage(
-                  image:appModel.darkTheme ? AssetImage('assets/images/dark_theme/BG_dark_theme.png') :AssetImage('assets/images/light_theme/BG_wht_theme.png'),
-                  fit: BoxFit.cover,
-                ),
-              ),
+        body: Stack(
+          children: [
+            // Plain page colour + the app's globe rising from the bottom
+            // behind the glass panel (design), instead of the old
+            // background image.
+            Positioned.fill(
+              child: ColoredBox(
+                  color: VpnHomeStyle.of(appModel.darkTheme).background),
+            ),
+            Positioned.fill(
+              child: BackdropGlobe(dark: appModel.darkTheme, horizon: 0.60),
+            ),
+            Positioned.fill(
+              child: Container(
             // padding: EdgeInsets.only(right:mHeight*0.05/3),
             child: Container(
                 // color: appModel.darkTheme ? Colors.black.withOpacity(0.5) : Color(0x33FFFFFF).withOpacity(0.02),
@@ -298,7 +307,7 @@ class _MyWidgetState extends State<AboutPage> with SingleTickerProviderStateMixi
                                   appModel.darkTheme ? Colors.white : Colors.black),
                         ),
                         Text(
-                          """BelNet conceals your IP. Thus, your browsing history remains confidential and inaccessible to the destination website and third parties. However, you may still be shown ads that aren’t relevant to your browsing history.""",
+                          """BelNet dVPN includes an optional ad blocker. When you turn it on, it blocks ads while you browse through using BelNet. BelNet also conceals your IP address, so your browsing history stays private from the sites you visit and from third parties. If the ad blocker is off, you may still see ads, but they won’t be based on your browsing history.""",
                           style: TextStyle(
                               fontSize:14,// mHeight * 0.056 / 3,
                               fontFamily: "Poppins",
@@ -417,7 +426,7 @@ class _MyWidgetState extends State<AboutPage> with SingleTickerProviderStateMixi
                                  TextSpan(
                                     text: """outreach@beldex.io""",
                                     recognizer: TapGestureRecognizer()..onTap = (() {
-                                       FlutterClipboard.copy("outreach@beldex.io")
+                                       Clipboard.setData(ClipboardData(text: "outreach@beldex.io"))
                                   .then((value) => ScaffoldMessenger.of(context)
                                       .showSnackBar(SnackBar(
                                           backgroundColor: appModel.darkTheme
@@ -537,6 +546,9 @@ class _MyWidgetState extends State<AboutPage> with SingleTickerProviderStateMixi
                 ),
               ),
             )),
+            ),
+          ],
+        ),
       ),
     );
   }

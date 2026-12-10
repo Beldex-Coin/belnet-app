@@ -4,9 +4,12 @@ import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:belnet_mobile/bottom_nav_bar.dart';
 import 'package:belnet_mobile/node_provider.dart';
 import 'package:belnet_mobile/src/app_list_provider.dart';
+import 'package:belnet_mobile/src/map/vpn_map_provider.dart';
 import 'package:belnet_mobile/src/model/exitnodeCategoryModel.dart' as exitNodeModel;
 import 'package:belnet_mobile/src/model/theme_set_provider.dart';
+import 'package:belnet_mobile/src/providers/ad_blocker_provider.dart';
 import 'package:belnet_mobile/src/providers/auto_connect_provider.dart';
+import 'package:belnet_mobile/src/providers/block_malware_provider.dart';
 import 'package:belnet_mobile/src/providers/internet_checking_provider.dart';
 import 'package:belnet_mobile/src/providers/introstate_provider.dart';
 import 'package:belnet_mobile/src/providers/ip_provider.dart';
@@ -40,6 +43,10 @@ void main() async {
   //Load settings
   WidgetsFlutterBinding.ensureInitialized();
   await Settings.getInstance()!.initialize();
+  // Saved Ad Blocker preference, so Settings shows the right switch
+  // position immediately after the app is reopened.
+  await AdBlockerProvider.preload();
+  await BlockMalwareProvider.preload();
 
   // await LocalNotificationService.initializedNotification();
   await AwesomeNotifications()
@@ -95,13 +102,12 @@ class _BelnetAppState extends State<BelnetApp>  with WidgetsBindingObserver{
   @override
   void initState() {
     super.initState();
-    //SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    // Draw behind the status and navigation bars on every Android version.
+    // Android 15+ (targetSdk 35+) forces this anyway. Don't pass statusBarColor /
+    // systemNavigationBarColor: they call Window.setStatusBarColor and
+    // setNavigationBarColor, which Play flags as deprecated edge-to-edge APIs.
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     WidgetsBinding.instance.addObserver(this);
-
-    SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      systemNavigationBarColor: Colors.transparent,
-    ));
     checkShowSpalsh();
    // getRandomExitData();
     _initAppTheme();
@@ -225,6 +231,20 @@ checkShowSpalsh()async{
         pr.ChangeNotifierProvider<AppSelectingProvider>(create: (_)=>AppSelectingProvider()),
         pr.ChangeNotifierProvider<AutoConnectProvider>(create: (_)=> AutoConnectProvider()..loadAutoConnect()),
         pr.ChangeNotifierProvider<TunnelHealthProvider>(create: (_)=> TunnelHealthProvider()),
+        // Ad Blocker setting (the filter itself runs natively in the VPN service).
+        pr.ChangeNotifierProvider<AdBlockerProvider>(lazy: false, create: (_)=> AdBlockerProvider()..load()),
+        // Block malware setting (chooses the upstream DNS at connect time).
+        pr.ChangeNotifierProvider<BlockMalwareProvider>(lazy: false, create: (_)=> BlockMalwareProvider()),
+        // Interactive world map state; observes the providers above.
+        pr.ChangeNotifierProvider<VpnMapProvider>(
+          create: (ctx) => VpnMapProvider(
+            loader: pr.Provider.of<LoaderVideoProvider>(ctx, listen: false),
+            nodes: pr.Provider.of<NodeProvider>(ctx, listen: false),
+            ip: pr.Provider.of<IpProvider>(ctx, listen: false),
+            intro: pr.Provider.of<IntroStateProvider>(ctx, listen: false),
+            connectivity: pr.Provider.of<ConnectivityProvider>(ctx, listen: false),
+          ),
+        ),
       ],
       child: pr.Consumer<AppModel>(
         builder: (context, appModel, child) {
@@ -232,6 +252,12 @@ checkShowSpalsh()async{
             title: 'Belnet App',
             debugShowCheckedModeBanner: false,
             theme: appModel.darkTheme ? buildDarkTheme() : buildLightTheme(),
+            // Status bar icons for screens without an app bar (No
+            // internet, dialogs...): dark icons on the light theme.
+            builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+              value: appModel.darkTheme ? darkStatusBar : lightStatusBar,
+              child: child ?? const SizedBox.shrink(),
+            ),
             home: canHideSplash ? MainBottomNavbar() : SplashScreens(), //BelnetHomePage()
           );
         },

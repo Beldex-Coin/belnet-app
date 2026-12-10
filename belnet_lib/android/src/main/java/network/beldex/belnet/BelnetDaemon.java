@@ -51,6 +51,8 @@ import java.util.TimerTask;
 import java.util.stream.Stream;
 
 import io.beldex.belnet_lib.BelnetLibPlugin;
+import network.beldex.belnet.adblock.AdBlockEngine;
+import network.beldex.belnet.adblock.AdBlocker;
 
 // import io.beldex.belnet_lib.DisconActionReceiver;
 //import io.beldex.belnet_lib.R;
@@ -118,9 +120,89 @@ public class BelnetDaemon extends VpnService{
    public native String Unmap(String exitvalue);
   public native String Status();
 
+  // ---------------------------------------------------------------------
+  // Crash guard for status reads during start / stop.
+  //
+  // The app reads the daemon's status from other threads (1 Hz status feed,
+  // map route polling, Hops screen). Reading it while Stop() tears the
+  // router down - or while connect() frees / recreates the native context -
+  // touches freed native memory and kills the whole process (SIGSEGV, no
+  // Java exception), which is the "app closes right after Disconnect"
+  // crash. All status reads now go through these wrappers: they take the
+  // same lock as Stop() / Free() / Obtain(), and return null (not running)
+  // from the moment a stop begins until the next connect.
+
+  private final Object nativeLock = new Object();
+  private volatile boolean stopping = false;
+
+  /** Stop() already requested for this session (disconnect() can be called
+   * again, e.g. from onDestroy, while the first Stop() is still running). */
+  private final java.util.concurrent.atomic.AtomicBoolean stopIssued =
+      new java.util.concurrent.atomic.AtomicBoolean(false);
+
+  /** GetStatus(), or null while stopping / not running. Never throws. */
+  public String SafeGetStatus() {
+    // No lock here: these reads run on the main thread (status feed, map,
+    // method channel), and waiting on a lock held by a slow native call
+    // froze the UI ("Disconnect does nothing") until Android killed the app.
+    // The stopping flag is set on the main thread before Stop(), so no read
+    // can start once a disconnect has begun.
+    if (stopping || impl == null) return null;
+    try {
+      return IsRunning() ? GetStatus() : null;
+    } catch (Throwable t) {
+      Log.w(LOG_TAG, "GetStatus failed: " + t);
+      return null;
+    }
+  }
+
+  /** DumpStatus(), or null while stopping / not running. Never throws. */
+  public String SafeDumpStatus() {
+    if (stopping || impl == null) return null; // no lock: see SafeGetStatus
+    try {
+      return IsRunning() ? DumpStatus() : null;
+    } catch (Throwable t) {
+      Log.w(LOG_TAG, "DumpStatus failed: " + t);
+      return null;
+    }
+  }
+
+  /**
+   * Raw IsRunning() under the native lock (true while a stop is still in
+   * progress), false when there is no native context. For the teardown
+   * threads, which must not race connect()'s Free()/Obtain().
+   */
+  private boolean nativeRunning() {
+    synchronized (nativeLock) {
+      if (impl == null) return false;
+      try {
+        return IsRunning();
+      } catch (Throwable t) {
+        return false;
+      }
+    }
+  }
+
+  /** IsRunning(), false while stopping. Never throws. */
+  public boolean SafeIsRunning() {
+    if (stopping || impl == null) return false; // no lock: see SafeGetStatus
+    try {
+      return IsRunning();
+    } catch (Throwable t) {
+      return false;
+    }
+  }
+
+
   ByteBuffer impl = null;
   ParcelFileDescriptor iface;
   int m_FD = -1;
+  /**
+   * Ad Blocker relay between the tun and the daemon for this connection, or
+   * null when the Ad Blocker was off at connect time (the daemon then owns
+   * the tun fd directly, exactly as before the feature existed).
+   */
+  private AdBlocker.TunSession mAdBlockSession;
   int m_UDPSocket = -1;
 
   private Timer mUpdateIsConnectedTimer;
@@ -220,12 +302,20 @@ public class BelnetDaemon extends VpnService{
       return;
     mLastNetworkChangeMs = now;
     Log.d(LOG_TAG, "underlying network change (" + why + ")");
-    if (IsRunning()) {
+    // Disconnecting takes the VPN down, which itself is a network change:
+    // never call into the daemon then (GetUDPSocket() on a router being torn
+    // down crashed the app natively).
+    if (!stopping && nativeRunning()) {
       new Thread(
           () -> {
             try {
-              m_UDPSocket = GetUDPSocket();
-              protect(m_UDPSocket);
+              // Never hold the native lock across this call (it can be slow
+              // and would block the main thread's connect / disconnect).
+              if (stopping || impl == null || !IsRunning()) return;
+              int sock = GetUDPSocket();
+              if (stopping) return;
+              m_UDPSocket = sock;
+              protect(sock);
               Log.d(LOG_TAG, "re-protected UDP socket after network change");
             } catch (Throwable t) {
               Log.w(LOG_TAG, "re-protect after network change failed: " + t);
@@ -377,11 +467,15 @@ public class BelnetDaemon extends VpnService{
 
   private boolean connect(ArrayList<ConfigValue> configVals,ArrayList<String> allowedApps) {
     if (!IsRunning()) {
-      if (impl != null) {
-        Free(impl);
-        impl = null;
+      synchronized (nativeLock) {
+        if (impl != null) {
+          Free(impl);
+          impl = null;
+        }
+        impl = Obtain();
+        stopping = false;
+        stopIssued.set(false);
       }
-      impl = Obtain();
       if (impl == null) {
         Log.e(LOG_TAG, "got nullptr when creating llarp::Context in jni");
 
@@ -476,7 +570,34 @@ public class BelnetDaemon extends VpnService{
         return false;
       }
 
-      m_FD = iface.detachFd();
+      // Ad Blocker: when it is on, the daemon gets one end of a packet socket
+      // pair instead of the tun, and a relay filters DNS between the tun and
+      // the daemon (see network.beldex.belnet.adblock). The daemon only
+      // reads/writes/polls/closes this fd, so nothing else changes: same
+      // config, same DNS server, same routes. When it is off - or the relay
+      // cannot start - the tun fd goes to the daemon exactly as before.
+      AdBlocker.TunSession adBlockSession = null;
+      try {
+        AdBlockEngine adBlock = AdBlocker.get(this);
+        if (adBlock.isEnabled()) {
+          adBlockSession = AdBlocker.startTunSession(this, iface);
+        }
+        if (adBlockSession != null) {
+          adBlock.onTunnelUp();
+        }
+      } catch (Throwable t) {
+        // The Ad Blocker must never stop BelNet from connecting.
+        Log.e(LOG_TAG, "Ad Blocker unavailable, connecting without it: " + t);
+        adBlockSession = null;
+      }
+      if (adBlockSession != null) {
+        mAdBlockSession = adBlockSession;
+        m_FD = adBlockSession.daemonFd;
+        Log.i(LOG_TAG, "Ad Blocker active: daemon fd " + m_FD + " relayed to the tun");
+      } else {
+        m_FD = iface.detachFd();
+        Log.i(LOG_TAG, "Ad Blocker off: daemon uses the tun directly");
+      }
 
       InjectVPNFD();
       new Thread(
@@ -504,17 +625,29 @@ public class BelnetDaemon extends VpnService{
 
   private void disconnect() {
     boolean running = false;
+    // Blocks new status reads (see SafeGetStatus) before the router is torn
+    // down. Set on this (main) thread, where those reads also run.
+    stopping = true;
     try {
-      running = IsRunning();
+      running = impl != null && IsRunning();
     } catch (Throwable t) {
       Log.e(LOG_TAG, "IsRunning() threw during disconnect: " + t);
     }
-    if (running) {
-      try {
-        Stop();
-      } catch (Throwable t) {
-        Log.e(LOG_TAG, "Stop() threw during disconnect: " + t);
-      }
+    if (running && stopIssued.compareAndSet(false, true)) {
+      // Stop() off the main thread: it can take a while on some devices /
+      // networks, and blocking the main thread here froze the UI after
+      // Disconnect until Android terminated the app. The teardown threads
+      // below already wait for the daemon to stop.
+      new Thread(
+          () -> {
+            try {
+              Stop();
+            } catch (Throwable t) {
+              Log.e(LOG_TAG, "Stop() threw during disconnect: " + t);
+            }
+          },
+          "belnet-stop")
+          .start();
     }
 
     // Make sure the tun interface actually goes down.
@@ -535,7 +668,32 @@ public class BelnetDaemon extends VpnService{
     final int fd = m_FD;
     m_FD = -1;
     iface = null;
-    if (fd >= 0) {
+    final AdBlocker.TunSession adBlockSession = mAdBlockSession;
+    mAdBlockSession = null;
+    try {
+      AdBlocker.get(this).onTunnelDown();
+    } catch (Throwable t) {
+      Log.w(LOG_TAG, "Ad Blocker shutdown failed: " + t);
+    }
+    if (adBlockSession != null) {
+      // Relay mode: the relay owns the real tun. Closing it takes the VPN
+      // interface down; the daemon's socket end is closed by the daemon on a
+      // clean stop, or below if it never ran / hangs.
+      final boolean daemonWasRunning = running;
+      new Thread(
+          () -> {
+            // Like the plain-tun path: give a graceful stop up to 4 s.
+            for (int i = 0; daemonWasRunning && i < 16; i++) {
+              if (!nativeRunning())
+                break;
+              SystemClock.sleep(250);
+            }
+            adBlockSession.close();
+            adBlockSession.closeDaemonFdIfStillOpen();
+          },
+          "belnet-adblock-teardown")
+          .start();
+    } else if (fd >= 0) {
       if (!running) {
         // Daemon never ran: the fd is definitely leaked; close it right away.
         closeTunFd(fd);
@@ -544,12 +702,8 @@ public class BelnetDaemon extends VpnService{
             () -> {
               // Wait up to 4s for the daemon to stop gracefully.
               for (int i = 0; i < 16; i++) {
-                try {
-                  if (!IsRunning())
-                    break;
-                } catch (Throwable t) {
+                if (!nativeRunning())
                   break;
-                }
                 SystemClock.sleep(250);
               }
               closeTunFd(fd);
@@ -594,11 +748,11 @@ public class BelnetDaemon extends VpnService{
     // built paths / mapped exit blackholes ALL device traffic (we route
     // 0.0.0.0/0 and ::/0 into the tun), which users experience as
     // "Connected but no internet".
-    boolean running = IsRunning() && VpnService.prepare(BelnetDaemon.this) == null;
+    boolean running = SafeIsRunning() && VpnService.prepare(BelnetDaemon.this) == null;
     boolean ready = false;
     if (running) {
       try {
-        String raw = GetStatus();
+        String raw = SafeGetStatus();
         if (raw != null && !raw.isEmpty()) {
           JSONObject status = new JSONObject(raw);
           boolean flag = status.optBoolean("isconnected", false);
@@ -642,7 +796,8 @@ public class BelnetDaemon extends VpnService{
         () -> {
           String unmapResult;
           try {
-            unmapResult = Unmap(newNode);
+            // Not while the daemon is being stopped (native teardown).
+            unmapResult = stopping || !nativeRunning() ? null : Unmap(newNode);
           } catch (Throwable t) {
             Log.e(LOG_TAG, "Unmap(" + newNode + ") threw: " + t);
             unmapResult = null;

@@ -25,6 +25,7 @@ import io.flutter.plugin.common.MethodChannel.MethodCallHandler
 import io.flutter.plugin.common.PluginRegistry
 import network.beldex.belnet.BelnetDaemon
 import network.beldex.belnet.ConnectionTools
+import network.beldex.belnet.adblock.AdBlocker
 import kotlin.math.roundToLong
 
 
@@ -218,7 +219,7 @@ class BelnetLibPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
         val speeds = speedMeter.sample()
         val payload = JSONObject()
         try {
-            val raw = boundService?.GetStatus()
+            val raw = boundService?.SafeGetStatus()
             payload.put(
                 "status",
                 if (raw.isNullOrEmpty()) JSONObject.NULL else JSONObject(raw)
@@ -228,7 +229,7 @@ class BelnetLibPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
         }
         payload.put("upload", speeds.first)
         payload.put("download", speeds.second)
-        payload.put("isRunning", boundService?.IsRunning() ?: false)
+        payload.put("isRunning", boundService?.SafeIsRunning() ?: false)
         sink.success(payload.toString())
     }
 
@@ -353,13 +354,15 @@ class BelnetLibPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
                 result.success(true)
             }
             "isRunning" -> {
-                result.success(boundService?.IsRunning() ?: false)
+                result.success(boundService?.SafeIsRunning() ?: false)
             }
             "getStatus" -> {
                 // Return null (not false) when unbound, and do NOT call
                 // DumpStatus() a second time just for logging - it serializes
                 // the full daemon status through JNI on every poll.
-                result.success(boundService?.DumpStatus())
+                // Safe wrapper: null while the daemon is stopping (a status
+                // read during teardown crashed the app).
+                result.success(boundService?.SafeDumpStatus())
             }
             "getUploadSpeed" -> {
                 val timestamp = SystemClock.elapsedRealtime()
@@ -410,7 +413,7 @@ class BelnetLibPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
                     return
                 }
                 try {
-                    result.success(service.GetStatus())
+                    result.success(service.SafeGetStatus())
                 } catch (e: Exception) {
                     Log.e("BelnetLibPlugin", "Exception in getDataStatus", e)
                     result.success(null)
@@ -505,7 +508,47 @@ class BelnetLibPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
             "disconnectForNotification" -> {
                 result.success(boundService != null)
             }
+            // ---- Ad Blocker -------------------------------------------------
+            // The engine is a process-wide singleton shared with BelnetDaemon,
+            // so these calls act on the running Ad Blocker relay directly: no
+            // reconnect is needed for a toggle to take effect.
+            // Run off the Android main thread: the status asks the system for
+            // the Private DNS state (binder calls) and the toggle writes the
+            // setting to disk. On the main thread these delayed touch and
+            // Back events while the Ad Blocker screen polls its status.
+            "adBlockerSetEnabled" -> {
+                val ctx = activityBinding.activity.applicationContext
+                val enabled = call.argument<Boolean>("enabled") ?: false
+                adBlockerCall(result) {
+                    AdBlocker.get(ctx).setEnabled(enabled)
+                    AdBlocker.statusJson(ctx)
+                }
+            }
+            "adBlockerGetStatus" -> {
+                val ctx = activityBinding.activity.applicationContext
+                adBlockerCall(result) { AdBlocker.statusJson(ctx) }
+            }
+            "adBlockerRefresh" -> {
+                val ctx = activityBinding.activity.applicationContext
+                adBlockerCall(result) {
+                    AdBlocker.get(ctx).refreshAsync(true)
+                    true
+                }
+            }
             else -> result.notImplemented()
+        }
+    }
+
+    /** Runs an Ad Blocker call on a background thread, replies on the main thread. */
+    private fun adBlockerCall(result: MethodChannel.Result, work: () -> Any?) {
+        CoroutineScope(Dispatchers.IO).launch {
+            val outcome = runCatching(work)
+            withContext(Dispatchers.Main) {
+                outcome.fold(
+                    onSuccess = { result.success(it) },
+                    onFailure = { result.error("AD_BLOCKER", it.message, null) },
+                )
+            }
         }
     }
 

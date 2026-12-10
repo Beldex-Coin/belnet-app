@@ -4,6 +4,8 @@ import 'dart:io';
 import 'dart:ui';
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:belnet_lib/belnet_lib.dart';
+import 'package:belnet_mobile/src/map/shared_globe.dart';
+import 'package:belnet_mobile/src/map/vpn_home_style.dart';
 import 'package:belnet_mobile/node_provider.dart';
 import 'package:belnet_mobile/src/app_list_provider.dart';
 import 'package:belnet_mobile/src/model/theme_set_provider.dart';
@@ -29,7 +31,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:glass_kit/glass_kit.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:lottie/lottie.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upgrader/upgrader.dart';
@@ -43,6 +44,10 @@ class MainBottomNavbar extends StatefulWidget {
 }
 
 class _MainBottomNavbarState extends State<MainBottomNavbar> with WidgetsBindingObserver{
+  /// Going to Home: the globe's move (plus a couple of frames of slack),
+  /// then Home's fade (ms).
+  static const double _homeMove = SharedGlobeLayer.moveSeconds + 0.05;
+  static const int _homeFade = 380;
  int _selectedIndex = 0;
 
   final List<Widget> _screens = [];
@@ -332,6 +337,11 @@ Widget _getScreen(int index) {
      final connectivityProvider = Provider.of<ConnectivityProvider>(context);
     //loaderProvider.initialize('assets/loader.webm');
     final appModel = Provider.of<AppModel>(context);
+    // Tell the shared globe whether Home is showing (after this frame, so
+    // listeners are not notified during build).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      SharedGlobeController.instance.setOnHome(selectedIndex == 0);
+    });
     return connectivityProvider.isConnected ? WillPopScope(
       onWillPop: () async {
 
@@ -340,6 +350,13 @@ Widget _getScreen(int index) {
       return false;
     }
     loaderProvider.resetChangeNode();
+    // On a Settings sub-screen (Split Tunneling, Ad Blocker), back returns
+    // to the main Settings list first.
+    final settingsProvider = Provider.of<SettingsProvider>(context, listen: false);
+    if (selectedIndex == 3 && settingsProvider.currentView != SettingsView.general) {
+      settingsProvider.showGeneral();
+      return false;
+    }
      if (selectedIndex != 0) {
           // Not on Home -> Go back to Home
           loaderProvider.setIndex(0);
@@ -403,52 +420,44 @@ Widget _getScreen(int index) {
               extendBody: true, // lets nav bar float over body
               body: Stack(
                 children: [
-                  // Background image
-                  Container(
-                    decoration: BoxDecoration(
-                      image: DecorationImage(
-                        image:appModel.darkTheme ? AssetImage('assets/images/dark_theme/BG_dark_theme.png') :AssetImage('assets/images/light_theme/BG_wht_theme.png') ,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
+                  // One background for every tab: the plain V3 page colour
+                  // plus the shared globe (lib/src/map/shared_globe.dart).
+                  // The globe widget stays mounted across tabs and theme
+                  // changes, so it never restarts; it rises into Home and
+                  // sinks behind the other screens.
+                  Container(color: VpnHomeStyle.of(appModel.darkTheme).background),
+                  // Shown behind every tab and settings page, Ad Blocker
+                  // included.
+                  Positioned.fill(
+                    child: SharedGlobeLayer(dark: appModel.darkTheme),
                   ),
-
-              loaderProvider.conStatus == ConnectionStatus.CONNECTED ? 
-              Container(
-               child: Lottie.asset('assets/images/dark_theme/Dots_v1(1).json',fit: BoxFit.cover)
-              ) : SizedBox(),   
-            //  loaderProvider.conStatus == ConnectionStatus.CONNECTED ? Container(
-            //           child:appModel.darkTheme ? Lottie.asset('assets/images/dark_theme/Loadings_dark.json',fit: BoxFit.cover) : Lottie.asset('assets/images/light_theme/Loading_white.json',fit: BoxFit.cover),
-            //         ): SizedBox(),
-             
-                  
-                  loaderProvider.isLoading
-                  && 
-                  loaderProvider.conStatus == ConnectionStatus.CONNECTING ?
-                   Container(
-                    width: MediaQuery.of(context).size.width,
-                    height: MediaQuery.of(context).size.height,
-                    child:appModel.darkTheme ? Lottie.asset('assets/images/dark_theme/Dark_load.json',repeat: false,fit: BoxFit.cover //dark_theme/Loading_dark_with_text.json',repeat: false //Loading_dark.json',repeat: false 
-                    ) : Lottie.asset('assets/images/light_theme/White_load.json',repeat: false ,fit: BoxFit.cover//Loading_white_theme_with_text.json',repeat: false //Loading_white_theme_v1.json',repeat: false
-                    ),
-                   ):SizedBox.shrink(),
                   // // Active screen
                   // _screens[_selectedIndex],
                   // Inside your Stack:
                      AnimatedSwitcher(
-              duration: Duration(milliseconds: 200),
+              // Going to Home the shared globe first zooms in, then the
+              // home map fades in over it; other tabs simply cross-fade
+              // while the globe sinks behind them.
+              // The globe takes SharedGlobeLayer.moveSeconds to come to rest
+              // on exactly home's view; Home starts fading in only then, so
+              // the fade happens with nothing moving.
+              duration: Duration(
+                  milliseconds: selectedIndex == 0
+                      ? (_homeMove * 1000).round() + _homeFade
+                      : 280),
+              reverseDuration: const Duration(milliseconds: 220),
+              switchInCurve: selectedIndex == 0
+                  ? Interval(
+                      (_homeMove * 1000) /
+                          ((_homeMove * 1000).round() + _homeFade),
+                      1,
+                      curve: Curves.easeInOut)
+                  : Curves.easeOut,
+              switchOutCurve: Curves.easeIn,
               transitionBuilder: (child, animation) {
-              final offsetAnimation = Tween<Offset>(
-                begin: Offset(0.0, 0.1), // slightly from bottom
-                end: Offset.zero,
-              ).animate(animation);
-                     
-              return SlideTransition(
-                position: offsetAnimation,
-                child: FadeTransition(
-                     opacity: animation,
-                     child: child,
-                ),
+              return FadeTransition(
+                opacity: animation,
+                child: child,
               );
                      },
                      
@@ -459,6 +468,8 @@ Widget _getScreen(int index) {
               //   );
               // },
               child:Padding(
+                // Keyed by tab so switching tabs actually animates.
+                key: ValueKey<int>(selectedIndex),
                 padding: const EdgeInsets.only(bottom: kBottomNavigationBarHeight),
                 child: _getScreen(selectedIndex),
               ) // _screens[selectedIndex],
@@ -481,6 +492,17 @@ Widget _getScreen(int index) {
                           //  If leaving ExitNodesScreen → reset flag
                     if (loaderProvider.selectedIndex == 1 && index != 1) {
                        loaderProvider.resetChangeNode();
+                      }
+                      // The Settings icon always opens the main Settings
+                      // list, not the sub-screen (Split Tunneling, Ad
+                      // Blocker) that was open when the user left.
+                      if (index == 3) {
+                        final settings = Provider.of<SettingsProvider>(
+                            context,
+                            listen: false);
+                        if (settings.currentView != SettingsView.general) {
+                          settings.showGeneral();
+                        }
                       }
                       loaderProvider.setIndex(index);
                       } //loaderProvider.setIndex //_onItemTapped,
@@ -507,16 +529,17 @@ class CustomBottomNavBar extends StatelessWidget {
        final appModel = Provider.of<AppModel>(context);
 
     return Padding(
-      padding: EdgeInsets.only(right:9,left: 9), // little bottom space
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), // inset like the V3 panel
       child:
        ClipRRect(
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
           child: 
           Container(
-            padding: EdgeInsets.symmetric( vertical: 15),
+            padding: EdgeInsets.symmetric( vertical: 12),
              decoration: BoxDecoration(
-    color: appModel.darkTheme ? Colors.white.withOpacity(0.05) : Color(0xffC0C0C0).withOpacity(0.2),
+    // V3 design: solid bar in the panel colour family.
+    color: VpnHomeStyle.of(appModel.darkTheme).navBar,
     //border: Border. //all(color: Color(0xff3A496266).withOpacity(0.1)),
   ),
            // color: Colors.black.withOpacity(0.3),
@@ -538,17 +561,19 @@ class CustomBottomNavBar extends StatelessWidget {
 
   Widget _buildNavItem(String icon, int index, {Color activeColor = Colors.white,AppModel? appModel}) {
     bool isSelected = selectedIndex == index;
+    final navStyle = VpnHomeStyle.of(appModel?.darkTheme ?? true);
     return GestureDetector(
       onTap: () => onItemTapped(index),
       child: Container(
-        padding: EdgeInsets.all(10),
+        padding: EdgeInsets.all(9),
         decoration: BoxDecoration(
-          color:isSelected ? 
-           Colors.white 
-          : appModel!.darkTheme ? Color(0xff555555).withOpacity(0.2) : Color(0xffA1A1A1).withOpacity(0.3), // Colors.grey.shade900.withOpacity(0.7),
+          color: isSelected ? Colors.white : navStyle.navItem,
           shape: BoxShape.rectangle,
+          boxShadow: isSelected && !navStyle.dark
+              ? [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 4)]
+              : null,
         ),
-        child: SvgPicture.asset(icon, color: isSelected ? Colors.black : appModel!.darkTheme ? Colors.grey : Color(0xff222222),height: 20,)
+        child: SvgPicture.asset(icon, color: isSelected ? Colors.black : navStyle.navIcon,height: 20,)
         // Icon(
         //   icon,
         //   color: isSelected ? activeColor : Colors.grey,

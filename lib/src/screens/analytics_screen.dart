@@ -73,23 +73,45 @@ checkRunning();
 
 
 
+  LogProvider? _logProvider;
+
+  /// How close to the end (px) still counts as "at the latest logs".
+  static const double _bottomSlack = 24;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
 
-    // Listen for changes in log list and auto-scroll
-    final logProvider = Provider.of<LogProvider>(context);
-    logProvider.addListener(() {
-      Future.delayed(const Duration(milliseconds: 100), () {
-        if (_scrollController.hasClients) {
-          _scrollController.animateTo(
-            _scrollController.position.maxScrollExtent,
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeOut,
-          );
-        }
-      });
-    });
+    // Listen once (this runs again on theme changes etc., and every extra
+    // listener used to scroll again).
+    final logProvider = Provider.of<LogProvider>(context, listen: false);
+    if (!identical(logProvider, _logProvider)) {
+      _logProvider?.removeListener(_onLogsChanged);
+      _logProvider = logProvider;
+      logProvider.addListener(_onLogsChanged);
+      // Open at the latest logs.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _jumpToBottom());
+    }
+  }
+
+  /// New log lines: follow them only if the list was already at the
+  /// bottom. When the user has scrolled up to read older lines, the view
+  /// stays where it is until they scroll back down to the end.
+  void _onLogsChanged() {
+    if (!_scrollController.hasClients) return;
+    final pos = _scrollController.position;
+    // Measured before the new lines are laid out.
+    final atBottom = pos.pixels >= pos.maxScrollExtent - _bottomSlack;
+    if (!atBottom) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _jumpToBottom());
+  }
+
+  void _jumpToBottom() {
+    if (!mounted || !_scrollController.hasClients) return;
+    final pos = _scrollController.position;
+    // Not while the user's finger is on the list.
+    if (pos.userScrollDirection != ScrollDirection.idle) return;
+    _scrollController.jumpTo(pos.maxScrollExtent);
   }
 
 
@@ -97,6 +119,7 @@ checkRunning();
 
   @override
   void dispose() {
+    _logProvider?.removeListener(_onLogsChanged);
     _controller.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -438,9 +461,13 @@ checkRunning();
                         child: Padding(
                           // Room on the right so text never runs under the thumb.
                           padding: const EdgeInsets.fromLTRB(8, 8, 14, 8),
-                          child: SelectableText.rich(
-                            TextSpan(
-                              children: logProvider.logs.map(_buildStyledLog).toList(),
+                          child: SelectionArea(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                for (final log in logProvider.logs)
+                                  _LogRow(log: log, dark: appModel.darkTheme),
+                              ],
                             ),
                           ),
                         ),
@@ -464,76 +491,6 @@ checkRunning();
     );
   }
   
-
-  TextSpan _buildStyledLog(LogEntry log) {
-  final appModel = Provider.of<AppModel>(context, listen: false);
-  final dark = appModel.darkTheme;
-
-  final timestamp = log.timestamp.millisecondsSinceEpoch.toString();
-  final message = log.message;
-  final daemonIndex = message.indexOf("Daemon");
-
-  List<TextSpan> spans = [];
-
-  // 1. Add timestamp (gray)
-  spans.add(
-    TextSpan(
-      text: "$timestamp: ",
-      style: const TextStyle(color: Color(0xffACACAC), fontSize: 11),
-    ),
-  );
-
-  if (daemonIndex != -1) {
-    // 2. Before "Daemon" (in message)
-    final beforeDaemon = message.substring(0, daemonIndex);
-    spans.add(
-      TextSpan(
-        text: beforeDaemon,
-        style: TextStyle(
-          color: dark ? Colors.white : Colors.black,
-          fontSize: 11,
-        ),
-      ),
-    );
-
-    // 3. The word "Daemon"
-    spans.add(
-      const TextSpan(
-        text: "Daemon",
-        style: TextStyle(
-          color: Color(0xff00DC00),
-          fontWeight: FontWeight.bold,
-          fontSize: 11,
-        ),
-      ),
-    );
-
-    // 4. After "Daemon"
-    final afterDaemon = message.substring(daemonIndex + "Daemon".length);
-    spans.add(
-      TextSpan(
-        text: "$afterDaemon\n",
-        style: TextStyle(
-          color: dark ? Colors.white : Colors.black,
-          fontSize: 11,
-        ),
-      ),
-    );
-  } else {
-    // No "Daemon" — regular log
-    spans.add(
-      TextSpan(
-        text: "$message\n",
-        style: TextStyle(
-          color: dark ? Colors.white : Colors.black,
-          fontSize: 11,
-        ),
-      ),
-    );
-  }
-
-  return TextSpan(children: spans);
-}
 
 //   TextSpan _buildStyledLog(LogEntry log) {
 //     final formattedTime = log.timestamp.millisecondsSinceEpoch.toString();
@@ -566,6 +523,51 @@ checkRunning();
 
 
 
+
+/// One line of Logs (design): grey time on the left; on the right the
+/// green "[BelnetDaemon]" tag (daemon lines only) above the message.
+/// Only these three colours, in both themes.
+class _LogRow extends StatelessWidget {
+  const _LogRow({required this.log, required this.dark});
+
+  final LogEntry log;
+  final bool dark;
+
+  static const _mono = 'JetBrainsMono';
+
+  @override
+  Widget build(BuildContext context) {
+    final timeColor = dark ? const Color(0xff8D8D8D) : const Color(0xff7A7A7A);
+    final tagColor = dark ? const Color(0xff00DC00) : const Color(0xff00B400);
+    final textColor = dark ? const Color(0xffE6E6E6) : const Color(0xff1E1E1E);
+    TextStyle style(Color c) =>
+        TextStyle(fontFamily: _mono, fontSize: 10.5, height: 1.45, color: c);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 9),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 92,
+            child: Text(LogProvider.clock(log.timestamp),
+                style: style(timeColor)),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (log.tag != null)
+                  Text('[${log.tag}]', style: style(tagColor)),
+                Text(log.message, style: style(textColor)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class optionButton extends StatelessWidget {
   final String icon;

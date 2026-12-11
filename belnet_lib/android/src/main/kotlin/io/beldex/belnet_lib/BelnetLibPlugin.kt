@@ -81,6 +81,8 @@ class BelnetLibPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
     private var statusHandler: Handler? = null
     private var statusRunnable: Runnable? = null
     private val speedMeter = SpeedMeter()
+    private lateinit var daemonLogEventChannel: EventChannel
+    private val daemonLogReader = DaemonLogReader()
 
 
     // Observe the isConnected LiveData
@@ -189,6 +191,10 @@ class BelnetLibPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
         // call and ONE TrafficStats sample, pushed to Dart. Replaces the six
         // independent Dart timers that each crossed the platform channel
         // every 1-2 seconds.
+        // Daemon log lines for Analytics > Logs.
+        daemonLogEventChannel = EventChannel(binding.binaryMessenger, "belnet_lib_daemon_log_event_channel")
+        daemonLogEventChannel.setStreamHandler(daemonLogReader)
+
         statusEventChannel = EventChannel(binding.binaryMessenger, "belnet_lib_status_event_channel")
         statusEventChannel.setStreamHandler(
             object : EventChannel.StreamHandler {
@@ -268,6 +274,8 @@ class BelnetLibPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         methodChannel.setMethodCallHandler(null)
+        daemonLogEventChannel.setStreamHandler(null)
+        daemonLogReader.stop()
          try {
             notificationDisconnectReceiver?.let {
                 activityBinding.activity.unregisterReceiver(it)

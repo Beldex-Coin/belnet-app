@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:awesome_notifications/awesome_notifications.dart';
+import 'package:belnet_mobile/l10n/app_localizations.dart';
 import 'package:belnet_mobile/bottom_nav_bar.dart';
 import 'package:belnet_mobile/node_provider.dart';
 import 'package:belnet_mobile/src/app_list_provider.dart';
@@ -8,6 +9,7 @@ import 'package:belnet_mobile/src/map/vpn_map_provider.dart';
 import 'package:belnet_mobile/src/model/exitnodeCategoryModel.dart' as exitNodeModel;
 import 'package:belnet_mobile/src/model/theme_set_provider.dart';
 import 'package:belnet_mobile/src/providers/ad_blocker_provider.dart';
+import 'package:belnet_mobile/src/providers/language_provider.dart';
 import 'package:belnet_mobile/src/providers/auto_connect_provider.dart';
 import 'package:belnet_mobile/src/providers/block_malware_provider.dart';
 import 'package:belnet_mobile/src/providers/internet_checking_provider.dart';
@@ -233,6 +235,8 @@ checkShowSpalsh()async{
         pr.ChangeNotifierProvider<TunnelHealthProvider>(create: (_)=> TunnelHealthProvider()),
         // Ad Blocker setting (the filter itself runs natively in the VPN service).
         pr.ChangeNotifierProvider<AdBlockerProvider>(lazy: false, create: (_)=> AdBlockerProvider()..load()),
+        // App language (Settings > Language).
+        pr.ChangeNotifierProvider<LanguageProvider>(lazy: false, create: (_)=> LanguageProvider()),
         // Block malware setting (chooses the upstream DNS at connect time).
         pr.ChangeNotifierProvider<BlockMalwareProvider>(lazy: false, create: (_)=> BlockMalwareProvider()),
         // Interactive world map state; observes the providers above.
@@ -246,11 +250,27 @@ checkShowSpalsh()async{
           ),
         ),
       ],
-      child: pr.Consumer<AppModel>(
-        builder: (context, appModel, child) {
+      child: pr.Consumer2<AppModel, LanguageProvider>(
+        builder: (context, appModel, language, child) {
           return GetMaterialApp(
             title: 'Belnet App',
             debugShowCheckedModeBanner: false,
+            // Translations (lib/l10n/*.arb). The language comes from
+            // Settings > Language (the phone's language, matched to the
+            // list, when "Use device language" is on).
+            locale: language.locale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            // A language without an ARB file yet falls back to English
+            // (not to the first supported locale).
+            localeResolutionCallback: (locale, supported) {
+              if (locale != null) {
+                for (final s in supported) {
+                  if (s.languageCode == locale.languageCode) return s;
+                }
+              }
+              return const Locale('en');
+            },
             theme: appModel.darkTheme ? buildDarkTheme() : buildLightTheme(),
             // Status bar icons for screens without an app bar (No
             // internet, dialogs...): dark icons on the light theme.

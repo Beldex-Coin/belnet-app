@@ -8,6 +8,8 @@ import 'package:belnet_mobile/src/vpn_controller.dart';
 import 'package:belnet_mobile/src/widget/aboutpage.dart';
 import 'package:belnet_mobile/src/screens/ad_blocker_screen.dart';
 import 'package:belnet_mobile/src/screens/hops_screen.dart';
+import 'package:belnet_mobile/src/screens/language_screen.dart';
+import 'package:belnet_mobile/src/utils/l10n.dart';
 import 'package:belnet_mobile/src/widget/block_malware_setting_tile.dart';
 import 'package:belnet_mobile/src/widget/nointernet_connection.dart';
 import 'package:flutter/material.dart';
@@ -45,6 +47,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<SettingsProvider>();
+    final t = context.l10n;
      final allApps = AppCache.instance.apps;
      final appModel = Provider.of<AppModel>(context);
      final loaderVideoProvider = Provider.of<LoaderVideoProvider>(context);
@@ -57,7 +60,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           resizeToAvoidBottomInset: false,
           appBar: AppBar(
             backgroundColor: Colors.transparent,
-            title: Text( 'Settings', style: TextStyle(fontFamily: 'Poppins',fontSize: 18,fontWeight: FontWeight.w600),),
+            title: Text( t.settingsTitle, style: TextStyle(fontFamily: 'Poppins',fontSize: 18,fontWeight: FontWeight.w600),),
                 centerTitle: true,
             leading: Padding(
               padding: const EdgeInsets.only(left:  8.0),
@@ -102,9 +105,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   Padding(
                                     padding: const EdgeInsets.symmetric(horizontal:  8.0),
                                     child: Text(switch (provider.currentView) {
-                                      SettingsView.adBlocker => 'Ad Blocker',
-                                      SettingsView.hops => 'Hops',
-                                      _ => 'Split Tunneling',
+                                      SettingsView.adBlocker => t.settingsAdBlocker,
+                                      SettingsView.hops => t.settingsHops,
+                                      SettingsView.language => t.settingsLanguage,
+                                      _ => t.settingsSplitTunneling,
                                     },style: TextStyle(fontFamily: 'Poppins',fontSize: 16),),
                                   ),
                                   if (provider.currentView == SettingsView.hops) ...[
@@ -135,6 +139,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 SettingsView.splitTunneling => SplitTunnelingScreen(allApps: allApps,),
                 SettingsView.adBlocker => const AdBlockerScreen(),
                 SettingsView.hops => const HopsScreen(),
+                SettingsView.language => const LanguageScreen(),
               },
             ),
           ),
@@ -166,6 +171,7 @@ class _GeneralSettingsViewState extends State<GeneralSettingsView> {
   @override
   Widget build(BuildContext context) {
         final provider = context.read<SettingsProvider>();
+        final t = context.l10n;
         final appSelectingProvider = Provider.of<AppSelectingProvider>(context);
         final appModel = Provider.of<AppModel>(context);
         final loaderVideoProvider = Provider.of<LoaderVideoProvider>(context);
@@ -204,7 +210,7 @@ class _GeneralSettingsViewState extends State<GeneralSettingsView> {
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10.0),
-                child: Text('General',style: TextStyle(
+                child: Text(t.settingsGeneral,style: TextStyle(
                   fontFamily: 'Poppins',fontSize: 15,color:appModel.darkTheme ? Color(0xffA1A1AF): Color(0xff4D4D4D),fontWeight: FontWeight.w400
                 ),),
               ),
@@ -225,7 +231,7 @@ class _GeneralSettingsViewState extends State<GeneralSettingsView> {
                    SvgPicture.asset('assets/images/light_theme/light_Theme.svg',color: appModel.darkTheme ? Colors.white : null,),
                    Padding(
             padding: EdgeInsets.only(left: 10),
-            child: Text('Dark Theme',style: TextStyle(fontFamily: 'Poppins',fontSize: 14),))
+            child: Text(t.settingsDarkTheme,style: TextStyle(fontFamily: 'Poppins',fontSize: 14),))
                  ],
                ),
                FlutterSwitch(
@@ -261,6 +267,11 @@ class _GeneralSettingsViewState extends State<GeneralSettingsView> {
            
            SizedBox(height: 8,),
            
+           // App language: device language or one of the listed languages.
+           LanguageSettingsRow(onTap: provider.showLanguage),
+
+           SizedBox(height: 8,),
+
            //SettingOptionContainer(onPressed:provider.showSplitTunneling,height: 60,name:'Split Tunneling',icon:'assets/images/dark_theme/Split Tunneling.svg',isArrow: false,),
            
            
@@ -286,8 +297,8 @@ class _GeneralSettingsViewState extends State<GeneralSettingsView> {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.baseline,textBaseline: TextBaseline.alphabetic,
             children: [
-              Text('Split Tunneling',style: TextStyle(fontFamily: 'Poppins',fontSize: 14)),
-              Text(appSelectingProvider.isSPEnabled ? 'On' : 'Off',style: TextStyle(fontFamily: 'Poppins',fontSize: 12,color: Color(0xff8D8D8D)))
+              Text(t.settingsSplitTunneling,style: TextStyle(fontFamily: 'Poppins',fontSize: 14)),
+              Text(appSelectingProvider.isSPEnabled ? t.settingsOn : t.settingsOff,style: TextStyle(fontFamily: 'Poppins',fontSize: 12,color: Color(0xff8D8D8D)))
             ],
            ),
                   ),
@@ -318,7 +329,7 @@ class _GeneralSettingsViewState extends State<GeneralSettingsView> {
                    SvgPicture.asset('assets/images/light_theme/Link 2.svg',color: appModel.darkTheme ? Colors.white : null,),
                    Padding(
             padding: EdgeInsets.only(left: 10),
-            child: Text('Auto-connect',style: TextStyle(fontFamily: 'Poppins',fontSize: 14),))
+            child: Text(t.settingsAutoConnect,style: TextStyle(fontFamily: 'Poppins',fontSize: 14),))
                  ],
                ),
                loaderVideoProvider.conStatus == ConnectionStatus.CONNECTING ?
@@ -377,7 +388,7 @@ class _GeneralSettingsViewState extends State<GeneralSettingsView> {
            
            Padding(
              padding: const EdgeInsets.symmetric(vertical: 10.0),
-             child: Text('Privacy & Protection',style: TextStyle(
+             child: Text(t.settingsPrivacyProtection,style: TextStyle(
                   fontFamily: 'Poppins',fontSize: 15,color:appModel.darkTheme ? Color(0xffA1A1AF): Color(0xff4D4D4D),fontWeight: FontWeight.w400
                 ),),
            ),
@@ -397,15 +408,15 @@ class _GeneralSettingsViewState extends State<GeneralSettingsView> {
 
            Padding(
              padding: const EdgeInsets.symmetric(vertical: 10.0),
-             child: Text('About App',style: TextStyle(
+             child: Text(t.settingsAboutApp,style: TextStyle(
                   fontFamily: 'Poppins',fontSize: 15,color:appModel.darkTheme ? Color(0xffA1A1AF): Color(0xff4D4D4D),fontWeight: FontWeight.w400
                 ),),
            ),
 
-           SettingOptionContainer(onPressed:invitePeople,height: 50,name:'Invite People',icon:'assets/images/light_theme/Invite People.svg',isArrow: false,),
+           SettingOptionContainer(onPressed:invitePeople,height: 50,name:t.settingsInvitePeople,icon:'assets/images/light_theme/Invite People.svg',isArrow: false,),
            SizedBox(height: 10,),
 
-           SettingOptionContainer(onPressed:_isReporting ? (){} : reportIssue,height: 50,name:'Report an Issue',icon:'assets/images/light_theme/Report an Issue.svg',isArrow: false,),
+           SettingOptionContainer(onPressed:_isReporting ? (){} : reportIssue,height: 50,name:t.settingsReportIssue,icon:'assets/images/light_theme/Report an Issue.svg',isArrow: false,),
            SizedBox(height: 10,),
            
            SettingOptionContainer(onPressed:(){
@@ -433,7 +444,7 @@ class _GeneralSettingsViewState extends State<GeneralSettingsView> {
            
            }
              //Navigator.push(context, MaterialPageRoute(builder: (context)=> AboutPage()))
-           ,height: 50,name:'About',icon:'assets/images/light_theme/About.svg',isArrow: true,)
+           ,height: 50,name:t.settingsAbout,icon:'assets/images/light_theme/About.svg',isArrow: true,)
             ],
                    ),
                    ),
@@ -462,7 +473,7 @@ child:Row(
         SvgPicture.asset('assets/images/dark_theme/Report an Issue.svg'),
         Padding(
           padding: EdgeInsets.only(left: 5),
-          child: Text('Report an Issue',style: TextStyle(fontFamily: 'Poppins',fontSize: 14),))
+          child: Text(context.l10n.settingsReportIssue,style: TextStyle(fontFamily: 'Poppins',fontSize: 14),))
       ],
     ),
     
@@ -539,7 +550,7 @@ void invitePeople() async{
    });
    _isSharing = true; // Set flag to block further clicks
   const String playStoreUrl = 'https://play.google.com/store/apps/details?id=io.beldex.belnet'; // Replace with your real Play Store URL
- final result = await SharePlus.instance.share(ShareParams(text:"Hey, I've been using BelNet to browse confidentially. Try it yourself! Download it at $playStoreUrl") ); //.share('Check out this app: $playStoreUrl');
+ final result = await SharePlus.instance.share(ShareParams(text: context.l10n.settingsShareMessage(playStoreUrl)) ); //.share('Check out this app: $playStoreUrl');
 
    _isSharing = false; 
 

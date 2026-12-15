@@ -1,0 +1,735 @@
+{
+  "@@locale": "en",
+  "welcomeTagline": "Decentralised VPN by Beldex",
+  "@welcomeTagline": {
+    "description": "Welcome screen: tagline under the BelNet banner"
+  },
+  "welcomeDescription": "Your traffic hops through Beldex Masternodes, so no one can see where you go",
+  "@welcomeDescription": {
+    "description": "Welcome screen: description"
+  },
+  "welcomeNext": "Next",
+  "@welcomeNext": {
+    "description": "Welcome screen: Next button"
+  },
+  "homeConnect": "Connect",
+  "@homeConnect": {
+    "description": "Main screen: connect"
+  },
+  "homeAddExitNode": "Add exit node",
+  "@homeAddExitNode": {
+    "description": "Main screen: add exit node"
+  },
+  "homeStatus": "Status",
+  "@homeStatus": {
+    "description": "Main screen: status label"
+  },
+  "homeConnecting": "Connecting",
+  "@homeConnecting": {
+    "description": "Main screen: status connecting"
+  },
+  "homeConnected": "Connected",
+  "@homeConnected": {
+    "description": "Main screen: status connected"
+  },
+  "homeDisconnected": "Disconnected",
+  "@homeDisconnected": {
+    "description": "Main screen: status disconnected"
+  },
+  "homeUpload": "Upload",
+  "@homeUpload": {
+    "description": "Main screen: upload"
+  },
+  "homeDownload": "Download",
+  "@homeDownload": {
+    "description": "Main screen: download"
+  },
+  "homeFetchingCountry": "Fetching country…",
+  "@homeFetchingCountry": {
+    "description": "Main screen: while the country is looked up"
+  },
+  "homeDisconnectingEllipsis": "Disconnecting…",
+  "@homeDisconnectingEllipsis": {
+    "description": "Main screen: disconnecting…"
+  },
+  "homeYourLocation": "Your location",
+  "@homeYourLocation": {
+    "description": "Main screen: your location"
+  },
+  "homeLocation": "Location",
+  "@homeLocation": {
+    "description": "Main screen: location"
+  },
+  "homeVpnExitServer": "VPN exit server",
+  "@homeVpnExitServer": {
+    "description": "Main screen: VPN exit server"
+  },
+  "homeConnectButton": "CONNECT",
+  "@homeConnectButton": {
+    "description": "Main screen: connect button (capitals)"
+  },
+  "homeConnectingButton": "CONNECTING",
+  "@homeConnectingButton": {
+    "description": "Main screen: connecting button (capitals)"
+  },
+  "homeDisconnectButton": "DISCONNECT",
+  "@homeDisconnectButton": {
+    "description": "Main screen: disconnect button (capitals)"
+  },
+  "homeDisconnectingButton": "DISCONNECTING",
+  "@homeDisconnectingButton": {
+    "description": "Main screen: disconnecting button (capitals)"
+  },
+  "homeSession": "SESSION",
+  "@homeSession": {
+    "description": "Main screen: session time label (capitals)"
+  },
+  "homeDownloadLabel": "DOWNLOAD",
+  "@homeDownloadLabel": {
+    "description": "Main screen: download label (capitals)"
+  },
+  "homeUploadLabel": "UPLOAD",
+  "@homeUploadLabel": {
+    "description": "Main screen: upload label (capitals)"
+  },
+  "changeNodeTitle": "Change Node",
+  "@changeNodeTitle": {
+    "description": "Change node: title"
+  },
+  "changeNodeBeldexNodes": "Beldex Nodes",
+  "@changeNodeBeldexNodes": {
+    "description": "Change node: Beldex nodes group"
+  },
+  "changeNodeContributorNodes": "Contributor Nodes",
+  "@changeNodeContributorNodes": {
+    "description": "Change node: contributor nodes group"
+  },
+  "changeNodeSwitched": "Exit node switched successfully",
+  "@changeNodeSwitched": {
+    "description": "Change node / toast: exit node switched"
+  },
+  "changeNodeSwitchTitle": "Switch Node",
+  "@changeNodeSwitchTitle": {
+    "description": "Change node: switch dialog title"
+  },
+  "changeNodeSwitchConfirm": "Do you want to switch with the selected node?",
+  "@changeNodeSwitchConfirm": {
+    "description": "Change node: switch dialog question"
+  },
+  "commonOk": "OK",
+  "@commonOk": {
+    "description": "Button: OK"
+  },
+  "commonCancel": "Cancel",
+  "@commonCancel": {
+    "description": "Button: Cancel"
+  },
+  "addExitNodeTitle": "Add exit node",
+  "@addExitNodeTitle": {
+    "description": "Add exit node screen: title"
+  },
+  "addExitNodeExitNode": "Exit node",
+  "@addExitNodeExitNode": {
+    "description": "Add exit node screen: exit node field"
+  },
+  "addExitNodeDns": "DNS",
+  "@addExitNodeDns": {
+    "description": "Add exit node screen: DNS field"
+  },
+  "addExitNodeEmpty": "Exit node should not be empty",
+  "@addExitNodeEmpty": {
+    "description": "Add exit node: exit node empty"
+  },
+  "addExitNodeInvalid": "Please enter a valid Exit node",
+  "@addExitNodeInvalid": {
+    "description": "Add exit node: invalid exit node"
+  },
+  "addExitNodeInvalidDns": "Please enter a valid DNS",
+  "@addExitNodeInvalidDns": {
+    "description": "Add exit node: invalid DNS"
+  },
+  "analyticsTitle": "Analytics",
+  "@analyticsTitle": {
+    "description": "Analytics screen: title"
+  },
+  "analyticsIpAddress": "IP Address",
+  "@analyticsIpAddress": {
+    "description": "Analytics: IP address card"
+  },
+  "analyticsMyIp": "My IP",
+  "@analyticsMyIp": {
+    "description": "Analytics: my IP"
+  },
+  "analyticsVpnIp": "VPN IP",
+  "@analyticsVpnIp": {
+    "description": "Analytics: VPN IP"
+  },
+  "analyticsDownload": "Download",
+  "@analyticsDownload": {
+    "description": "Analytics: chart legend download"
+  },
+  "analyticsUpload": "Upload",
+  "@analyticsUpload": {
+    "description": "Analytics: chart legend upload"
+  },
+  "analyticsMinuteAgo": "A minute ago",
+  "@analyticsMinuteAgo": {
+    "description": "Analytics: chart start label"
+  },
+  "analyticsNow": "Now",
+  "@analyticsNow": {
+    "description": "Analytics: chart end label"
+  },
+  "analyticsLogs": "Logs",
+  "@analyticsLogs": {
+    "description": "Analytics: Logs section title"
+  },
+  "analyticsClear": "Clear",
+  "@analyticsClear": {
+    "description": "Analytics: clear logs button"
+  },
+  "analyticsCopy": "Copy",
+  "@analyticsCopy": {
+    "description": "Analytics: copy logs button"
+  },
+  "analyticsCopied": "Copied",
+  "@analyticsCopied": {
+    "description": "Analytics: copied"
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Settings screen: title"
+  },
+  "settingsGeneral": "General",
+  "@settingsGeneral": {
+    "description": "Settings: section header"
+  },
+  "settingsDarkTheme": "Dark Theme",
+  "@settingsDarkTheme": {
+    "description": "Settings: dark theme switch"
+  },
+  "settingsSplitTunneling": "Split Tunneling",
+  "@settingsSplitTunneling": {
+    "description": "Settings: split tunneling row and screen title"
+  },
+  "settingsOn": "On",
+  "@settingsOn": {
+    "description": "Status: turned on"
+  },
+  "settingsOff": "Off",
+  "@settingsOff": {
+    "description": "Status: turned off"
+  },
+  "splitTunnelingSearchApps": "Search apps",
+  "@splitTunnelingSearchApps": {
+    "description": "Split tunneling: search box"
+  },
+  "splitTunnelingShowSystemApps": "Show System Apps",
+  "@splitTunnelingShowSystemApps": {
+    "description": "Split tunneling: show system apps"
+  },
+  "splitTunnelingIncludedApps": "Included Apps",
+  "@splitTunnelingIncludedApps": {
+    "description": "Split tunneling: included apps"
+  },
+  "splitTunnelingNoApps": "No Apps found on this name!",
+  "@splitTunnelingNoApps": {
+    "description": "Split tunneling: no app matches the search"
+  },
+  "settingsAutoConnect": "Auto-connect",
+  "@settingsAutoConnect": {
+    "description": "Settings: auto-connect switch"
+  },
+  "settingsAdBlocker": "Ad Blocker",
+  "@settingsAdBlocker": {
+    "description": "Settings: Ad Blocker row and screen title"
+  },
+  "adBlockerDescription": "Block advertisements and known tracking domains across apps connected through BelNet.",
+  "@adBlockerDescription": {
+    "description": "Ad Blocker: description"
+  },
+  "adBlockerDisconnectFirst": "Please disconnect BelNet to turn the Ad Blocker on or off.",
+  "@adBlockerDisconnectFirst": {
+    "description": "Ad Blocker: toggled while connected"
+  },
+  "adBlockerChangeFailed": "Could not change the Ad Blocker setting. Please try again.",
+  "@adBlockerChangeFailed": {
+    "description": "Ad Blocker: setting could not be changed"
+  },
+  "adBlockerPrivateDnsOn": "Android Private DNS is on: turn it off in Android settings so ads can be blocked",
+  "@adBlockerPrivateDnsOn": {
+    "description": "Ad Blocker: Android Private DNS bypasses blocking"
+  },
+  "adBlockerDownloadingLists": "Downloading filter lists…",
+  "@adBlockerDownloadingLists": {
+    "description": "Ad Blocker: downloading filter lists"
+  },
+  "adBlockerBuiltinListRetry": "Basic built-in list ({domains}) · full lists download when online · tap to retry",
+  "@adBlockerBuiltinListRetry": {
+    "description": "Ad Blocker: basic list in use, {domains} = e.g. \"12,345 domains\"",
+    "placeholders": {
+      "domains": {
+        "type": "String",
+        "example": "120,345 domains"
+      }
+    }
+  },
+  "adBlockerActiveStatus": "Active · {blocked} blocked · {domains} {updated} {failed}",
+  "@adBlockerActiveStatus": {
+    "description": "Ad Blocker: active status; {blocked} count, {domains} e.g. \"120,345 domains\", {updated} e.g. \" · updated 2 h ago\", {failed} e.g. \" · last update failed\"",
+    "placeholders": {
+      "blocked": {
+        "type": "String",
+        "example": "1,204"
+      },
+      "domains": {
+        "type": "String",
+        "example": "120,345 domains"
+      },
+      "updated": {
+        "type": "String",
+        "example": " · updated 2 h ago"
+      },
+      "failed": {
+        "type": "String",
+        "example": " · last update failed"
+      }
+    }
+  },
+  "adBlockerReconnectToActivate": "Reconnect BelNet to activate · {domains}",
+  "@adBlockerReconnectToActivate": {
+    "description": "Ad Blocker: reconnect needed; {domains} e.g. \"120,345 domains\"",
+    "placeholders": {
+      "domains": {
+        "type": "String",
+        "example": "120,345 domains"
+      }
+    }
+  },
+  "adBlockerAppliesWhenConnected": "Applies when BelNet is connected · updated, failed",
+  "@adBlockerAppliesWhenConnected": {
+    "description": "Ad Blocker: applies when connected"
+  },
+  "adBlockerDisableMalwareFirst": "Disable Block malware to enable Ad Blocker",
+  "@adBlockerDisableMalwareFirst": {
+    "description": "Ad Blocker: Block malware is on"
+  },
+  "adBlockerAdsTrackers": "ads & trackers",
+  "@adBlockerAdsTrackers": {
+    "description": "Ad Blocker: what is blocked"
+  },
+  "settingsBlockMalware": "Block malware",
+  "@settingsBlockMalware": {
+    "description": "Settings: Block malware title"
+  },
+  "settingsBlockMalwareDescription": "Block malicious and adult websites for apps connected through BelNet.",
+  "@settingsBlockMalwareDescription": {
+    "description": "Block malware: description"
+  },
+  "settingsBlockMalwareDisconnectFirst": "Please disconnect BelNet to turn Block malware on or off.",
+  "@settingsBlockMalwareDisconnectFirst": {
+    "description": "Block malware: toggled while connected"
+  },
+  "settingsBlockMalwareChangeFailed": "Could not change the Block malware setting. Please try again.",
+  "@settingsBlockMalwareChangeFailed": {
+    "description": "Block malware: setting could not be changed"
+  },
+  "blockMalwareSitesLabel": "malicious & phishing sites",
+  "@blockMalwareSitesLabel": {
+    "description": "Block malware: what is blocked"
+  },
+  "blockMalwareDisableAdBlockerFirst": "Disable Ad Blocker to enable Block malware",
+  "@blockMalwareDisableAdBlockerFirst": {
+    "description": "Block malware: Ad Blocker is on"
+  },
+  "languageAppLanguage": "App language",
+  "@languageAppLanguage": {
+    "description": "Language: app language"
+  },
+  "languageChoose": "Choose language",
+  "@languageChoose": {
+    "description": "Language: choose language"
+  },
+  "languageSearchHint": "Search language",
+  "@languageSearchHint": {
+    "description": "Language screen: search box hint"
+  },
+  "settingsInvitePeople": "Invite people",
+  "@settingsInvitePeople": {
+    "description": "Settings: invite people"
+  },
+  "settingsReportIssue": "Report an Issue",
+  "@settingsReportIssue": {
+    "description": "Settings: report an issue"
+  },
+  "settingsAboutApp": "About App",
+  "@settingsAboutApp": {
+    "description": "Settings: About App section header"
+  },
+  "settingsAbout": "About",
+  "@settingsAbout": {
+    "description": "Settings: About row and screen title"
+  },
+  "aboutHeader": "ABOUT BELNET",
+  "@aboutHeader": {
+    "description": "About screen: heading (capitals)"
+  },
+  "aboutBody": "About BelNet\n\nBelNet is a decentralized VPN service built on top of the Beldex Network. The BelNet dVPN utilizes Beldex masternodes to route your connection. \n\nA unique onion routing protocol is used to encrypt and route your data. \n\nWhat are exit nodes?\nExit nodes on the Beldex network helps you browse the internet without exposing your IP address. They also hide your geographical location.\n\nBelNet has several uses and chief among them are,\n\nUnblockching content: Certain websites may be blocked in your region. BelNet can be used to unblock these websites. For example, a streaming platform may be restricted in your region. With BelNet, you can unblock this website, pay for the streaming service and enjoy watching the content that you love!\n\nMasking your IP & Location: The websites that you visit only see the exit node’s IP address while your IP remains concealed. It is also hidden from your Internet Service Provider (ISP), mobile network operator, and even prying regulators. Your online activity remains truly anonymous!\n\nSecurity: You are protected from hackers and malicious actors that try to steal your information. Since all data about you remains confidential when you’re browsing, there’s very little window of opportunity for bad actors to pilfer your personal and confidential information. \n\nProtects your identity: Masking your IP also protects your identity online. Your browsing history, purchase history, and any financial information is only available to you. That means, no more cookies, trackers, and relevant ads that pursue you no matter where you go.\n\nDoes BelNet block ads? \nBelNet dVPN includes an optional ad blocker. When you turn it on, it blocks ads while you browse through using BelNet.\n\nBelNet also conceals your IP address, so your browsing history stays private from the sites you visit and from third parties. If the ad blocker is off, you may still see ads, but they won’t be based on your browsing history. \n\nWhere are the current exit nodes located?\nThere are currently three active exit nodes maintained by the Beldex foundation. They are located in the Netherlands (2) and France (1).\n\nCan you set up an exit node?\nYes, anyone can set up an exit node. Check the BelNet website for complete documentation on how to set up an exit node.\n\nYou can also find the setup guide under Beldex docs.\n\nExit node contributors will be rewarded and their node will be added to the BelNet app. To add your exit node to the BelNet app, reach out to outreach@beldex.io. \n\nWhat are MN Apps? \nMN Apps are decentralized applications hosted on BelNet.\n\nMN Apps are confidentiality-focused applications and do not collect or reveal any personal information about the user.\n\nThey can be accessed only by connecting to BelNet. \n\nBelow is a sample MNApp that you can access by enabling BelNet:\nhttp://explorer.bdx/ \n\nWhat are BNS Names?\nBNS stands for Beldex Name Service. BNS names are human readable domain names on BelNet. BNS is a censorship-free, decentralized, unstoppable domain name service. \n\nIt has many utilities. For example, BNS names could be mapped to MN Apps to make them easily readable and discoverable.\n\nThe Beldex team is researching the possibility of mapping BNS names to BChat IDs and your wallet address so you can send and receive messages as well as BDX with your BNS name.\n\nBNS names end with the top level domain .bdx\n\nExample: yourname.bdx\n\nCredits: BelNet uses several protocols that were designed by the open source projects Tor, I2P, and Lokinet.",
+  "@aboutBody": {
+    "description": "About screen: full text (paragraphs separated by blank lines)"
+  },
+  "toastBootstrapDownloadFailed": "Could not download network bootstrap - check your connection",
+  "@toastBootstrapDownloadFailed": {
+    "description": "Toast: bootstrap download failed"
+  },
+  "toastConnectFailed": "Could not establish Belnet connection. Please try again.",
+  "@toastConnectFailed": {
+    "description": "Toast: connection failed"
+  },
+  "toastExitInvalidSwitchingDefault": "Exit Node is invalid or unreachable. Switching to default Exit Node",
+  "@toastExitInvalidSwitchingDefault": {
+    "description": "Toast: exit node invalid, switching to default"
+  },
+  "toastSwitchingDefault": "Switching to default Exit Node",
+  "@toastSwitchingDefault": {
+    "description": "Toast: switching to default exit node"
+  },
+  "toastExitUnreachableReconnecting": "Exit node unreachable, reconnecting...",
+  "@toastExitUnreachableReconnecting": {
+    "description": "Toast: exit unreachable, reconnecting"
+  },
+  "toastUnprecedentedTraffic": "Unprecedented traffic with Exit node. Please change exit node and retry",
+  "@toastUnprecedentedTraffic": {
+    "description": "Toast: too much traffic on exit node"
+  },
+  "toastExitSwitchUnverified": "Could not verify exit node switch",
+  "@toastExitSwitchUnverified": {
+    "description": "Toast: exit switch not verified"
+  },
+  "toastNoInternet": "No Internet. Make sure WiFi/Mobile data is on",
+  "@toastNoInternet": {
+    "description": "Toast: no internet"
+  },
+  "toastDisconnectToSelect": "Please disconnect the current node to select the new node",
+  "@toastDisconnectToSelect": {
+    "description": "Toast: disconnect before selecting a node"
+  },
+  "toastNodeAlreadySelected": "This node is already selected.Please select another one from the list",
+  "@toastNodeAlreadySelected": {
+    "description": "Toast: node already selected"
+  },
+  "toastDisconnectForSplitTunneling": "Please disconnect the current node to modify split tunneling settings.",
+  "@toastDisconnectForSplitTunneling": {
+    "description": "Toast: disconnect before changing split tunneling"
+  },
+  "toastPrivateDnsProvider": "Android Private DNS is set to a provider: turn it off in Android settings for ad blocking to work.",
+  "@toastPrivateDnsProvider": {
+    "description": "Toast: Android Private DNS set to a provider"
+  },
+  "toastAdBlockerReconnect": "Ad Blocker is on. Reconnect BelNet to start blocking ads.",
+  "@toastAdBlockerReconnect": {
+    "description": "Toast: Ad Blocker on, reconnect"
+  },
+  "toastCheckingLists": "Checking filter lists for updates…",
+  "@toastCheckingLists": {
+    "description": "Toast: checking filter lists"
+  },
+  "toastLogsCleared": "Logs cleared!",
+  "@toastLogsCleared": {
+    "description": "Toast: logs cleared"
+  },
+  "toastCopied": "Copied to clipboard!",
+  "@toastCopied": {
+    "description": "Toast: copied to clipboard"
+  },
+  "toastInvalidExitNode": "Please enter a valid Exit Node",
+  "@toastInvalidExitNode": {
+    "description": "Toast: invalid exit node"
+  },
+  "errorNoInternetTitle": "No internet connection",
+  "@errorNoInternetTitle": {
+    "description": "Dialog: no internet title"
+  },
+  "errorNoInternetMessage": "You are not connected to the internet. Make sure WiFi/Mobile data is on.",
+  "@errorNoInternetMessage": {
+    "description": "Dialog: no internet message"
+  },
+  "errorBootstrapDownload": "Network bootstrap could not be downloaded",
+  "@errorBootstrapDownload": {
+    "description": "Error: bootstrap not downloaded"
+  },
+  "errorExitTunnelNotReady": "Exit tunnel did not become ready",
+  "@errorExitTunnelNotReady": {
+    "description": "Error: exit tunnel not ready"
+  },
+  "errorServiceNotStarted": "BelNet service could not be started",
+  "@errorServiceNotStarted": {
+    "description": "Error: service not started"
+  },
+  "errorCouldNotConnect": "Could not connect",
+  "@errorCouldNotConnect": {
+    "description": "Error: could not connect"
+  },
+  "mapIpVisible": "Your IP {ip} is visible",
+  "@mapIpVisible": {
+    "description": "Map: your IP is visible; {ip} the address",
+    "placeholders": {
+      "ip": {
+        "type": "String",
+        "example": "203.0.113.7"
+      }
+    }
+  },
+  "mapIpAddressVisible": "Your IP address is visible",
+  "@mapIpAddressVisible": {
+    "description": "Map: your IP address is visible"
+  },
+  "mapLocationUnavailable": "Location unavailable",
+  "@mapLocationUnavailable": {
+    "description": "Map: location unavailable"
+  },
+  "mapUnavailable": "Map unavailable",
+  "@mapUnavailable": {
+    "description": "Map: map unavailable"
+  },
+  "statusFailed": "Failed",
+  "@statusFailed": {
+    "description": "Status: failed"
+  },
+  "statusNotProtected": "Not protected",
+  "@statusNotProtected": {
+    "description": "Status: not protected"
+  },
+  "statusExposed": "Exposed",
+  "@statusExposed": {
+    "description": "Status: exposed"
+  },
+  "statusConnectionFailed": "Connection failed",
+  "@statusConnectionFailed": {
+    "description": "Status: connection failed"
+  },
+  "statusSelectedNotConnected": "Selected, not connected",
+  "@statusSelectedNotConnected": {
+    "description": "Status: exit selected, not connected"
+  },
+  "adBlockerReconnectDomains": "Reconnect BelNet to activate· {n} domains",
+  "@adBlockerReconnectDomains": {
+    "description": "Ad Blocker: reconnect to activate; {n} number of domains",
+    "placeholders": {
+      "n": {
+        "type": "String",
+        "example": "120,345"
+      }
+    }
+  },
+  "adBlockerBuiltinListFailed": "Basic built-in list ({n} domains)· full lists download when online· tap to retry· last update failed",
+  "@adBlockerBuiltinListFailed": {
+    "description": "Ad Blocker: basic list, last update failed; {n} number of domains",
+    "placeholders": {
+      "n": {
+        "type": "String",
+        "example": "120,345"
+      }
+    }
+  },
+  "analyticsNoLogs": "No logs yet",
+  "@analyticsNoLogs": {
+    "description": "Analytics: no logs yet"
+  },
+  "settingsLanguage": "Language",
+  "@settingsLanguage": {
+    "description": "Settings row and Language screen title"
+  },
+  "settingsDeviceLanguage": "Device language ({language})",
+  "@settingsDeviceLanguage": {
+    "description": "Language row subtitle when the device language is used",
+    "placeholders": {
+      "language": {
+        "type": "String",
+        "example": "English"
+      }
+    }
+  },
+  "settingsPrivacyProtection": "Privacy & Protection",
+  "@settingsPrivacyProtection": {
+    "description": "Settings section header"
+  },
+  "settingsBlockedThisSession": "{count} blocked this session",
+  "@settingsBlockedThisSession": {
+    "description": "Ad Blocker row: number of blocked requests since connecting",
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "1,204"
+      }
+    }
+  },
+  "settingsHops": "Hops",
+  "@settingsHops": {
+    "description": "Settings row and screen title: the masternodes the traffic goes through"
+  },
+  "settingsHopsLiveSeePaths": "Live · see your masternode paths",
+  "@settingsHopsLiveSeePaths": {
+    "description": "Hops row subtitle while connected"
+  },
+  "settingsHopsLiveBuilding": "Live · paths being built",
+  "@settingsHopsLiveBuilding": {
+    "description": "Hops row subtitle while the paths are being built"
+  },
+  "settingsHopsDescription": "Masternodes your traffic is routed through",
+  "@settingsHopsDescription": {
+    "description": "Hops row subtitle while disconnected"
+  },
+  "settingsShareMessage": "Hey, I've been using BelNet to browse confidentially. Try it yourself! Download it at {url}",
+  "@settingsShareMessage": {
+    "description": "Text shared by Invite People",
+    "placeholders": {
+      "url": {
+        "type": "String",
+        "example": "https://play.google.com/store/apps/details?id=io.beldex.belnet"
+      }
+    }
+  },
+  "languageUseDevice": "Use device language",
+  "@languageUseDevice": {
+    "description": "Language screen: switch to follow the phone's language"
+  },
+  "languageNoMatch": "No matching language",
+  "@languageNoMatch": {
+    "description": "Language screen: nothing matches the search"
+  },
+  "hopsLiveBadge": "LIVE",
+  "@hopsLiveBadge": {
+    "description": "Hops screen: badge in the header while paths are read live (capitals)"
+  },
+  "hopsLive": "Live",
+  "@hopsLive": {
+    "description": "Settings > Hops row: green 'Live' before the description"
+  },
+  "hopsSeePaths": "See your masternode paths",
+  "@hopsSeePaths": {
+    "description": "Settings > Hops row while connected (after 'Live · ')"
+  },
+  "hopsPathsBeingBuilt": "Paths being built",
+  "@hopsPathsBeingBuilt": {
+    "description": "Settings > Hops row while connecting (after 'Live · ')"
+  },
+  "hopsNotConnectedTitle": "Not connected",
+  "@hopsNotConnectedTitle": {
+    "description": "Hops screen: title when BelNet is not connected"
+  },
+  "hopsNotConnectedText": "Connect to see the masternodes your traffic is routed through. Paths are read live from BelNet while connecting and connected.",
+  "@hopsNotConnectedText": {
+    "description": "Hops screen: text when BelNet is not connected"
+  },
+  "hopsFindingMasternodes": "Finding masternodes…",
+  "@hopsFindingMasternodes": {
+    "description": "Hops screen: while connecting, before paths exist"
+  },
+  "hopsReadingRoutes": "Reading routes…",
+  "@hopsReadingRoutes": {
+    "description": "Hops screen: while the paths are read"
+  },
+  "hopsRoutesUnavailable": "Routes not available",
+  "@hopsRoutesUnavailable": {
+    "description": "Hops screen: paths could not be read"
+  },
+  "hopsNotReported": "BelNet did not report its paths just now. Pull down to try again.",
+  "@hopsNotReported": {
+    "description": "Hops screen: text when the paths could not be read"
+  },
+  "hopsPathsAppear": "Paths appear here as BelNet builds them.",
+  "@hopsPathsAppear": {
+    "description": "Hops screen: text while waiting for paths"
+  },
+  "hopsTrafficUsesActive": "Traffic uses the Active path",
+  "@hopsTrafficUsesActive": {
+    "description": "Hops screen: caption, first part ('Active' is the path state chip)"
+  },
+  "hopsUpdatedJustNow": "updated just now",
+  "@hopsUpdatedJustNow": {
+    "description": "Hops screen: caption, refreshed less than 3 s ago"
+  },
+  "hopsUpdatedSecondsAgo": "updated {seconds} s ago",
+  "@hopsUpdatedSecondsAgo": {
+    "description": "Hops screen: caption, seconds since the last refresh",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "hopsPullToRefresh": "pull to refresh",
+  "@hopsPullToRefresh": {
+    "description": "Hops screen: caption, last part"
+  },
+  "hopsPathsBuilt": "Paths built",
+  "@hopsPathsBuilt": {
+    "description": "Hops screen: tile label, number of paths"
+  },
+  "hopsReady": "Ready",
+  "@hopsReady": {
+    "description": "Hops screen: tile label, number of established paths"
+  },
+  "hopsHopsEach": "Hops each",
+  "@hopsHopsEach": {
+    "description": "Hops screen: tile label, relays per path"
+  },
+  "hopsActive": "Active",
+  "@hopsActive": {
+    "description": "Hops screen: chip, the path traffic uses"
+  },
+  "hopsStandby": "Standby",
+  "@hopsStandby": {
+    "description": "Hops screen: chip, a ready path not in use"
+  },
+  "hopsBuilding": "Building",
+  "@hopsBuilding": {
+    "description": "Hops screen: chip, a path still being built"
+  },
+  "hopsPath": "Path {index}",
+  "@hopsPath": {
+    "description": "Hops screen: path card title",
+    "placeholders": {
+      "index": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "hopsYourDevice": "Your device",
+  "@hopsYourDevice": {
+    "description": "Hops screen: first stop of a path"
+  },
+  "hopsTrafficEnters": "Traffic enters the tunnel here",
+  "@hopsTrafficEnters": {
+    "description": "Hops screen: under 'Your device'"
+  },
+  "hopsAddressNotReported": "Address not reported",
+  "@hopsAddressNotReported": {
+    "description": "Hops screen: relay without an IP address"
+  },
+  "hopsRelay": "Relay {number}",
+  "@hopsRelay": {
+    "description": "Hops screen: relay number (followed by its router id)",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "hopsExitNodeSubtitle": "Exit node · traffic reaches the internet here",
+  "@hopsExitNodeSubtitle": {
+    "description": "Hops screen: under the exit node name"
+  },
+  "hopsBelnetNetwork": "BelNet network",
+  "@hopsBelnetNetwork": {
+    "description": "Hops screen: end of a path that doesn't go to the exit"
+  },
+  "hopsPathEndSubtitle": "Path end · used to reach the exit and services",
+  "@hopsPathEndSubtitle": {
+    "description": "Hops screen: under 'BelNet network'"
+  }
+}

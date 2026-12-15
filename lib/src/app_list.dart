@@ -15,6 +15,7 @@ import 'package:installed_apps/installed_apps.dart';
 import 'package:installed_apps/app_info.dart';
 import 'package:provider/provider.dart';
 import 'package:visibility_detector/visibility_detector.dart';
+import 'package:belnet_mobile/src/utils/l10n.dart';
 // //import 'package:mobile/src/app_list_provider.dart';
 
 // class InstalledAppsList extends StatefulWidget {
@@ -208,16 +209,20 @@ bool isTosplitTunnel = false;
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                    Row(
+                    Expanded(
+                      child: Row(
                       children: [
                          SvgPicture.asset('assets/images/light_theme/Split Tunneling.svg',color: appModel.darkTheme ? Colors.white : null,),
-                         Padding(
+                         Flexible(
+                           child: Padding(
                            padding: const EdgeInsets.only(left: 8.0),
-                           child: Text('Split tunneling',style: TextStyle(fontFamily: 'Poppins',
+                           child: Text(context.l10n.settingsSplitTunneling,maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: 'Poppins',
                                        fontSize: 14,
                                        fontWeight: FontWeight.w500,),),
+                         ),
                          )
                       ],
+                    ),
                     ),
                 loaderVideoProvider.conStatus == ConnectionStatus.CONNECTING || loaderVideoProvider.conStatus == ConnectionStatus.CONNECTED ?
                     
@@ -248,7 +253,7 @@ bool isTosplitTunnel = false;
                         //   end: Alignment.bottomRight,
                         // ),
                         onToggle: (value) {
-                          showMessage("Please disconnect the current node to modify split tunneling settings.");
+                          showMessage(appL10n.toastDisconnectForSplitTunneling);
                           // FocusScope.of(context).unfocus();
                           // appSelectingProvider.toggle();
                         },
@@ -420,7 +425,7 @@ class _AppListView extends StatelessWidget {
                     sliver: SliverList(
                       delegate: SliverChildListDelegate.fixed([
                          Text(
-                          'Included Apps (${selectedApps.length})',
+                          '${context.l10n.splitTunnelingIncludedApps} (${selectedApps.length})',
                           style: TextStyle(fontFamily: 'Poppins',
               fontSize: 14,
               color:appModel.darkTheme ? Color(0xffA1A1AF) : Color(0xff4D4D4D),
@@ -507,7 +512,7 @@ class _AppListView extends StatelessWidget {
                 )
               : GestureDetector(
                   onTap: () => showMessage(
-                      "Please disconnect the current node to modify split tunneling settings."),
+                      appL10n.toastDisconnectForSplitTunneling),
                   child: SvgPicture.asset(
                       'assets/images/dark_theme/removelist.svg',
                       color: const Color(0xffA1A1A1).withOpacity(0.6))),
@@ -713,7 +718,7 @@ class _AppListView extends StatelessWidget {
                 child: TextField(
                   controller: searchController,
                   decoration: InputDecoration(
-                    hintText: 'Search apps',
+                    hintText: context.l10n.splitTunnelingSearchApps,
                     prefixIcon: const Icon(Icons.search),
                     suffixIcon: searchController.text.trim().isNotEmpty ? GestureDetector(
                     onTap: (){
@@ -748,12 +753,16 @@ class _AppListView extends StatelessWidget {
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Show System Apps',
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
+                    Flexible(
+                      child: Text(
+                        context.l10n.splitTunnelingShowSystemApps,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
                     FlutterSwitch(
@@ -785,7 +794,7 @@ class _AppListView extends StatelessWidget {
                 ? Padding(
                   padding: EdgeInsets.symmetric(vertical: 16.0),
                   child: Text(
-                    'No Apps found on this name!',
+                    context.l10n.splitTunnelingNoApps,
                     style: TextStyle(fontSize: 14,fontFamily: 'Poppins',color: Color(0xffA1A1AF)),
                   ),
                 )
@@ -853,7 +862,7 @@ class _AppListView extends StatelessWidget {
                 )
               : GestureDetector(
                   onTap: () => showMessage(
-                      "Please disconnect the current node to modify split tunneling settings."),
+                      appL10n.toastDisconnectForSplitTunneling),
                   child: SvgPicture.asset(
                       'assets/images/dark_theme/addlist.svg',
                       color: const Color(0xff00DC00).withOpacity(0.18)),

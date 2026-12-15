@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../map/shared_globe.dart';
 import '../map/vpn_home_style.dart';
 import '../model/theme_set_provider.dart';
+import 'package:belnet_mobile/src/utils/l10n.dart';
 
 class NoInternetConnection extends StatelessWidget {
   const NoInternetConnection({Key? key}) : super(key: key);
@@ -52,7 +53,7 @@ class NoInternetConnection extends StatelessWidget {
                     ),
                     child: Center(
                       child: Text(
-                        'No internet connection',
+                        context.l10n.errorNoInternetTitle,
                         style: TextStyle(
                             color: appModel.darkTheme
                                 ? Color(0xffEBEBEB)
@@ -72,7 +73,7 @@ class NoInternetConnection extends StatelessWidget {
                           top: 5.0),
                       child: Center(
                           child: Text(
-                              'You are not connected to the internet. Make sure WiFi/Mobile data is on.',
+                              context.l10n.errorNoInternetMessage,
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                   color: appModel.darkTheme

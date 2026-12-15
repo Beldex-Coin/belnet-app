@@ -14,6 +14,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:glass_kit/glass_kit.dart';
 import 'package:provider/provider.dart';
+import 'package:belnet_mobile/src/utils/l10n.dart';
 
 class ChartScreen extends StatefulWidget {
   @override
@@ -148,7 +149,7 @@ checkRunning();
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
-          title: Text( 'Analytics', style: TextStyle(fontFamily: 'Poppins',fontSize: 18,fontWeight: FontWeight.w600),),
+          title: Text( context.l10n.analyticsTitle, style: TextStyle(fontFamily: 'Poppins',fontSize: 18,fontWeight: FontWeight.w600),),
               centerTitle: true,
           leading: Padding(
             padding: const EdgeInsets.only(left:  8.0),
@@ -212,7 +213,7 @@ checkRunning();
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('IP Address',style: TextStyle(fontFamily: 'Poppins',fontWeight: FontWeight.w600),),
+                    Text(context.l10n.analyticsIpAddress,style: TextStyle(fontFamily: 'Poppins',fontWeight: FontWeight.w600),),
                     Padding(
                       padding: const EdgeInsets.only(top: 8.0),
                       child: Row(
@@ -230,7 +231,7 @@ checkRunning();
                                           children: [
                                             Row(
                                               children: [
-                                                Text('My IP  ',style: TextStyle(color:appModel.darkTheme ? Color(0xffACACAC): Color(0xff4D4D4D),fontSize: 11,fontFamily: 'Poppins'),),
+                                                Flexible(child: Text('${context.l10n.analyticsMyIp}  ',maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(color:appModel.darkTheme ? Color(0xffACACAC): Color(0xff4D4D4D),fontSize: 11,fontFamily: 'Poppins'),)),
                                                 GestureDetector(
                                                   onTap: ()=>setState(() {
                                                     canShowIP = !canShowIP;
@@ -261,7 +262,7 @@ checkRunning();
                                           crossAxisAlignment: CrossAxisAlignment.baseline,
                                           textBaseline: TextBaseline.alphabetic,
                                           children:[
-                                         Text('VPN IP  ',style: TextStyle(color:appModel.darkTheme ? Color(0xffACACAC): Color(0xff222222),fontSize: 11,fontFamily: 'Poppins'),),
+                                         Text('${context.l10n.analyticsVpnIp}  ',maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(color:appModel.darkTheme ? Color(0xffACACAC): Color(0xff222222),fontSize: 11,fontFamily: 'Poppins'),),
                                             RichText(
                             textAlign: TextAlign.justify,
                             maxLines: 1,
@@ -326,7 +327,7 @@ checkRunning();
                        children: [
                          CircleAvatar(radius: 3, backgroundColor: Color(0xff00DC00)),
                          SizedBox(width: 5),
-                         Text('Download', style: TextStyle(color:appModel.darkTheme ? Color(0xffACACAC) : Colors.black,fontFamily: 'Poppins',fontSize: 9)),
+                         Text(context.l10n.analyticsDownload, style: TextStyle(color:appModel.darkTheme ? Color(0xffACACAC) : Colors.black,fontFamily: 'Poppins',fontSize: 9)),
                        ],
                      ),
                      SizedBox(width: 10),
@@ -334,7 +335,7 @@ checkRunning();
                        children: [
                          CircleAvatar(radius: 3, backgroundColor: Color(0xff8D8D8D)),
                          SizedBox(width: 5),
-                         Text('Upload', style: TextStyle(color:appModel.darkTheme ? Color(0xffACACAC) : Colors.black,fontFamily: 'Poppins',fontSize: 9)),
+                         Text(context.l10n.analyticsUpload, style: TextStyle(color:appModel.darkTheme ? Color(0xffACACAC) : Colors.black,fontFamily: 'Poppins',fontSize: 9)),
                        ],
                      ),
                    ],
@@ -372,7 +373,7 @@ checkRunning();
                             Row(
                               //mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text('Logs',style: TextStyle(fontFamily: 'Poppins',fontSize: 14,fontWeight: FontWeight.w600),),
+                                Flexible(child: Text(context.l10n.analyticsLogs,maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: 'Poppins',fontSize: 14,fontWeight: FontWeight.w600),)),
                                 Spacer(),
                                 Row(
                                   children: [
@@ -391,10 +392,10 @@ checkRunning();
                                   //       ]
                                   //     ),
                                   //   ),
-                                optionButton(icon: 'assets/images/dark_theme/clear_logs.svg', text: 'Clear', 
+                                optionButton(icon: 'assets/images/dark_theme/clear_logs.svg', text: context.l10n.analyticsClear, 
                                 onPressed:logProvider.logs.isEmpty ? (){} : (){
                                   logProvider.clearLogs();
-                                  showMessage("Logs cleared!");
+                                  showMessage(context.l10n.toastLogsCleared);
                                   // ScaffoldMessenger.of(context)
                                   //   .showSnackBar(SnackBar(
                                   //       backgroundColor: appModel.darkTheme
@@ -423,7 +424,7 @@ checkRunning();
                                 SizedBox(width: 5,),
                                 optionButton(onPressed:logProvider.logs.isEmpty ? (){} :(){
                                    Clipboard.setData(ClipboardData(text: logProvider.getAllLogs().toString()))
-                                .then((value) => showMessage('Copied to clipboard!')
+                                .then((value) => showMessage(appL10n.toastCopied)
                                 // ScaffoldMessenger.of(context)
                                 //     .showSnackBar(SnackBar(
                                 //         backgroundColor: appModel.darkTheme
@@ -444,7 +445,7 @@ checkRunning();
                                 //         ))
                                 );
       
-                                  }  ,text: 'Copy',icon:'assets/images/dark_theme/copy_logs.svg',)
+                                  }  ,text: context.l10n.analyticsCopy,icon:'assets/images/dark_theme/copy_logs.svg',)
                               ],
                             ),
                             Expanded(
@@ -593,7 +594,7 @@ class optionButton extends StatelessWidget {
           children:[
              SvgPicture.asset(icon),
              SizedBox(width: 5,),
-            Text(text,style: TextStyle(fontFamily: 'Poppins',fontSize: 11),)
+            Text(text,maxLines: 1,style: TextStyle(fontFamily: 'Poppins',fontSize: 11),)
           ]
         ),
       ),

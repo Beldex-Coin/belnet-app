@@ -11,6 +11,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:glass_kit/glass_kit.dart';
 import 'package:provider/provider.dart';
+import 'package:belnet_mobile/src/utils/l10n.dart';
 
 /// Reads the daemon's live onion paths (DumpStatus), off the UI isolate.
 /// Returns null when the daemon is not running or the read fails.
@@ -133,28 +134,24 @@ class _HopsScreenState extends State<HopsScreen> with WidgetsBindingObserver {
     final exitName = nodes.selectedExitNodeName ?? 'exit.bdx';
     final routes = _routes;
     final active = map.tunnelActive;
+    final t = context.l10n;
 
     final children = <Widget>[];
     if (!active) {
       children.add(_Message(
         style: s,
         icon: Icons.alt_route_rounded,
-        title: 'Not connected',
-        text: 'Connect to see the masternodes your traffic is routed '
-            'through. Paths are read live from BelNet while connecting '
-            'and connected.',
+        title: t.hopsNotConnectedTitle,
+        text: t.hopsNotConnectedText,
       ));
     } else if (routes == null || routes.paths.isEmpty) {
       children.add(_Message(
         style: s,
         icon: Icons.alt_route_rounded,
         title: map.phase == VpnMapPhase.connecting
-            ? 'Finding masternodes…'
-            : (_failed ? 'Routes not available' : 'Reading routes…'),
-        text: _failed
-            ? 'BelNet did not report its paths just now. Pull down to try '
-                'again.'
-            : 'Paths appear here as BelNet builds them.',
+            ? t.hopsFindingMasternodes
+            : (_failed ? t.hopsRoutesUnavailable : t.hopsReadingRoutes),
+        text: _failed ? t.hopsNotReported : t.hopsPathsAppear,
         busy: !_failed,
       ));
     } else {
@@ -164,11 +161,13 @@ class _HopsScreenState extends State<HopsScreen> with WidgetsBindingObserver {
           : DateTime.now().difference(_updatedAt!).inSeconds;
       final updated = since == null
           ? ''
-          : (since < 3 ? ' · updated just now' : ' · updated $since s ago');
+          : (since < 3
+              ? ' · ${t.hopsUpdatedJustNow}'
+              : ' · ${t.hopsUpdatedSecondsAgo(since)}');
       children.add(Padding(
         padding: const EdgeInsets.fromLTRB(2, 10, 2, 10),
         child: Text(
-          'Traffic uses the Active path$updated · pull to refresh',
+          '${t.hopsTrafficUsesActive}$updated · ${t.hopsPullToRefresh}',
           style: s.body(size: 10.5, color: s.textMuted),
         ),
       ));
@@ -287,7 +286,7 @@ class HopsLiveBadge extends StatelessWidget {
             decoration: BoxDecoration(color: s.green, shape: BoxShape.circle),
           ),
           const SizedBox(width: 6),
-          Text('LIVE',
+          Text(context.l10n.hopsLiveBadge,
               style: s.mono(size: 10.5, color: s.green)
                   .copyWith(letterSpacing: 1.2, fontWeight: FontWeight.w600)),
         ],
@@ -338,11 +337,14 @@ class _Summary extends StatelessWidget {
 
     return Row(
       children: [
-        tile('${paths.length}', 'Paths built'),
+        tile('${paths.length}', context.l10n.hopsPathsBuilt),
         const SizedBox(width: 8),
-        tile('$ready', 'Ready', color: s.green),
+        tile('$ready', context.l10n.hopsReady, color: s.green),
         const SizedBox(width: 8),
-        tile(hops, counts.length == 1 ? 'Hops each' : 'Hops'),
+        tile(hops,
+            counts.length == 1
+                ? context.l10n.hopsHopsEach
+                : context.l10n.settingsHops),
       ],
     );
   }
@@ -387,7 +389,7 @@ class _StateChip extends StatelessWidget {
           color: s.green.withOpacity(0.12),
           border: Border.all(color: s.green.withOpacity(0.8)),
         ),
-        child: Text('Active',
+        child: Text(context.l10n.hopsActive,
             style: s.body(size: 11, color: s.green, weight: FontWeight.w600)),
       );
     }
@@ -399,7 +401,8 @@ class _StateChip extends StatelessWidget {
         border: Border.all(
             color: building ? s.amber.withOpacity(0.7) : c.tagBorder),
       ),
-      child: Text(building ? 'Building' : 'Standby',
+      child: Text(
+          building ? context.l10n.hopsBuilding : context.l10n.hopsStandby,
           style: s.body(size: 11, color: building ? s.amber : s.text)),
     );
   }
@@ -434,7 +437,7 @@ class _PathCard extends StatelessWidget {
         padding: EdgeInsets.fromLTRB(12, 12, 8, expanded ? 6 : 12),
         child: Row(
           children: [
-            Text('Path $index',
+            Text(context.l10n.hopsPath(index),
                 style: s.body(size: 15, weight: FontWeight.w500)),
             const SizedBox(width: 8),
             _StateChip(style: s, path: path),
@@ -469,33 +472,36 @@ class _PathCard extends StatelessWidget {
       ),
     );
 
+    final t = context.l10n;
     final rows = <_TimelineRow>[
-      const _TimelineRow(
+      _TimelineRow(
         end: true,
-        title: 'Your device',
-        subtitle: 'Traffic enters the tunnel here',
+        title: t.hopsYourDevice,
+        subtitle: t.hopsTrafficEnters,
       ),
       for (var i = 0; i < path.hops.length; i++)
         _TimelineRow(
           end: false,
           title: path.hops[i].ip == null
-              ? 'Address not reported'
+              ? t.hopsAddressNotReported
               : _displayIp(path.hops[i].ip!),
           mono: path.hops[i].ip != null,
           tag: path.hops[i].country?.name,
-          subtitle: 'Relay ${i + 1} · ${_shortRouter(path.hops[i].router)}',
+          // Router id stays as it is (not translated).
+          subtitle:
+              '${t.hopsRelay(i + 1)} · ${_shortRouter(path.hops[i].router)}',
           monoSubtitle: true,
         ),
       path.toExit
           ? _TimelineRow(
               end: true,
               title: exitName,
-              subtitle: 'Exit node · traffic reaches the internet here',
+              subtitle: t.hopsExitNodeSubtitle,
             )
-          : const _TimelineRow(
+          : _TimelineRow(
               end: true,
-              title: 'BelNet network',
-              subtitle: 'Path end · used to reach the exit and services',
+              title: t.hopsBelnetNetwork,
+              subtitle: t.hopsPathEndSubtitle,
             ),
     ];
 
@@ -791,9 +797,9 @@ class HopsSettingsRow extends StatelessWidget {
     final green = dark ? s.green : const Color(0xff00B400);
     final grey = dark ? const Color(0xff8D8D8D) : const Color(0xff6B6B6B);
     final detail = switch (map.phase) {
-      VpnMapPhase.connected => ' · See your masternode paths',
-      VpnMapPhase.connecting => ' · Paths being built',
-      _ => 'Masternodes your traffic is routed through',
+      VpnMapPhase.connected => ' · ${context.l10n.hopsSeePaths}',
+      VpnMapPhase.connecting => ' · ${context.l10n.hopsPathsBeingBuilt}',
+      _ => context.l10n.settingsHopsDescription,
     };
     return GestureDetector(
       onTap: onTap,
@@ -816,8 +822,10 @@ class HopsSettingsRow extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Hops',
-                      style: TextStyle(fontFamily: 'Poppins', fontSize: 14)),
+                  Text(context.l10n.settingsHops,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontFamily: 'Poppins', fontSize: 14)),
                   Text.rich(
                     TextSpan(children: [
                       if (live) ...[
@@ -832,7 +840,8 @@ class HopsSettingsRow extends StatelessWidget {
                           ),
                         ),
                         TextSpan(
-                            text: 'Live', style: TextStyle(color: green)),
+                            text: context.l10n.hopsLive,
+                            style: TextStyle(color: green)),
                       ],
                       TextSpan(text: detail),
                     ]),

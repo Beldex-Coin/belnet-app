@@ -11,6 +11,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../map/shared_globe.dart';
 import '../map/vpn_home_style.dart';
 import '../model/theme_set_provider.dart';
+import '../utils/l10n.dart';
+import '../utils/show_toast.dart';
 
 class AboutPage extends StatefulWidget {
   const AboutPage({Key? key}) : super(key: key);
@@ -78,7 +80,7 @@ class _MyWidgetState extends State<AboutPage> with SingleTickerProviderStateMixi
                   children: [
                     RichText(
                         text: TextSpan(
-                            text: 'ABOUT',
+                            text: _headerParts(context.l10n.aboutHeader).$1,
                             style: TextStyle(
                                 fontSize: mHeight *
                                     0.09 /
@@ -91,7 +93,7 @@ class _MyWidgetState extends State<AboutPage> with SingleTickerProviderStateMixi
                                     : Color(0xffA1A1A1)),
                             children: [
                           TextSpan(
-                              text: ' BELNET',
+                              text: _headerParts(context.l10n.aboutHeader).$2,
                               style: TextStyle(
                                   fontSize:
                                       mHeight *
@@ -167,379 +169,12 @@ class _MyWidgetState extends State<AboutPage> with SingleTickerProviderStateMixi
                     
                     padding: EdgeInsets.only(
                         left: 8, right: 15),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          """BelNet is a decentralized VPN service built on top of the Beldex Network.The BelNet dVPN utilizes Beldex masternodes to route your connection.\n\n A unique onion routing protocol is used to encrypt and route your data.""",
-                          style: TextStyle(
-                              fontSize:14, //mHeight * 0.056 / 3,
-                              fontFamily: "Poppins",
-                              color: appModel.darkTheme
-                                  ?  Color(0xffACACAC)  //Color(0xffA1A1C1) 
-                                  : Color(0xff737373)  //Color(0xff56566F)
-                                  ),
-                          textAlign: TextAlign.justify,
-                        ),
-                        Text(
-                          "\nWhat are exit nodes?",
-                          style: TextStyle(
-                              fontSize:14,// mHeight * 0.060 / 3,
-                              fontFamily: "Poppins",
-                              fontWeight: FontWeight.w600,
-                              color:
-                                  appModel.darkTheme ? Colors.white : Colors.black),
-                        ),
-                        Text(
-                          """Exit nodes on the Beldex network helps you browse the internet without exposing your IP address. They also hide your geographical location.BelNet has several uses and chief among them are,""",
-                          style: TextStyle(
-                              fontSize:14, //mHeight * 0.056 / 3,
-                              fontFamily: "Poppins",
-                              color: appModel.darkTheme
-                                  ?  Color(0xffACACAC)  //Color(0xffA1A1C1) 
-                                  : Color(0xff737373)  //Color(0xff56566F)
-                                  ),
-                                   textAlign: TextAlign.justify
-                        ),
-                        RichText(
-                          textAlign: TextAlign.justify,
-                            text: TextSpan(
-                                text: "\nUnblocking content:",
-                                style: TextStyle(
-                                    fontSize:14, //mHeight * 0.060 / 3,
-                                    fontWeight: FontWeight.w600,
-                                    fontFamily: 'Poppins',
-                                    color: appModel.darkTheme
-                                        ? Colors.white
-                                        : Colors.black),
-                                children: [
-                              TextSpan(
-                                  text:
-                                      """ Certain websites may be blocked in your region. BelNet can be used to unblock these websites. For example, a streaming platform may be restricted in your region. With BelNet, you can unblock this website, pay for the streaming service and enjoy watching the content that you love!""",
-                                  style: TextStyle(
-                                      fontSize:14, //mHeight * 0.056 / 3,
-                                      fontWeight: FontWeight.w100,
-                                      fontFamily: 'Poppins',
-                                      color: appModel.darkTheme
-                                  ?  Color(0xffACACAC)  //Color(0xffA1A1C1) 
-                                  : Color(0xff737373)  //Color(0xff56566F)
-                                          ))
-                            ])),
-                        RichText(
-                          textAlign: TextAlign.justify,
-                            text: TextSpan(
-                                text: "\nMasking your IP & Location:",
-                                style: TextStyle(
-                                    fontSize:14,// mHeight * 0.060 / 3,
-                                    fontWeight: FontWeight.w600,
-                                    fontFamily: 'Poppins',
-                                    color: appModel.darkTheme
-                                        ? Colors.white
-                                        : Colors.black),
-                                children: [
-                              TextSpan(
-                                  text:
-                                      """ The websites that you visit only see the exit node’s IP address while your IP remains concealed. It is also hidden from your Internet Service Provider (ISP), mobile network operator, and even prying regulators. Your online activity remains truly anonymous!""",
-                                  style: TextStyle(
-                                      fontSize:13,// mHeight * 0.056 / 3,
-                                      fontWeight: FontWeight.w100,
-                                      fontFamily: 'Poppins',
-                                      color: appModel.darkTheme
-                                  ?  Color(0xffACACAC)  //Color(0xffA1A1C1) 
-                                  : Color(0xff737373)  //Color(0xff56566F)
-                                          ))
-                            ])),
-                        RichText(
-                          textAlign: TextAlign.justify,
-                            text: TextSpan(
-                                text: "\nSecurity:",
-                                style: TextStyle(
-                                    fontSize:14,// mHeight * 0.060 / 3,
-                                    fontWeight: FontWeight.w600,
-                                    fontFamily: 'Poppins',
-                                    color: appModel.darkTheme
-                                        ? Colors.white
-                                        : Colors.black),
-                                children: [
-                              TextSpan(
-                                  text:
-                                      """ You are protected from hackers and malicious actors that try to steal your information. Since all data about you remains confidential when you’re browsing, there’s very little window of opportunity for bad actors to pilfer your personal and confidential information. """,
-                                  style: TextStyle(
-                                      fontSize:14,// mHeight * 0.056 / 3,
-                                      fontWeight: FontWeight.w100,
-                                      fontFamily: 'Poppins',
-                                      color: appModel.darkTheme
-                                  ?  Color(0xffACACAC)  //Color(0xffA1A1C1) 
-                                  : Color(0xff737373)  //Color(0xff56566F)
-                                          ))
-                            ])),
-                        RichText(
-                          textAlign: TextAlign.justify,
-                            text: TextSpan(
-                                text: "\nProtects your identity:",
-                                style: TextStyle(
-                                    fontSize:14,// mHeight * 0.060 / 3,
-                                    fontWeight: FontWeight.w600,
-                                    fontFamily: 'Poppins',
-                                    color: appModel.darkTheme
-                                        ? Colors.white
-                                        : Colors.black),
-                                children: [
-                              TextSpan(
-                                  text:
-                                      """ Masking your IP also protects your identity online. Your browsing history, purchase history, and any financial information is only available to you. That means, no more cookies, trackers, and relevant ads that pursue you no matter where you go.""",
-                                  style: TextStyle(
-                                      fontSize:14,// mHeight * 0.056 / 3,
-                                      fontWeight: FontWeight.w100,
-                                      fontFamily: 'Poppins',
-                                      color: appModel.darkTheme
-                                  ?  Color(0xffACACAC)  //Color(0xffA1A1C1) 
-                                  : Color(0xff737373)  //Color(0xff56566F)
-                                          ))
-                            ])),
-                        Text(
-                          "\nDoes BelNet block ads? ",
-                          style: TextStyle(
-                              fontSize:14,// mHeight * 0.060 / 3,
-                              fontFamily: "Poppins",
-                              fontWeight: FontWeight.w600,
-                              color:
-                                  appModel.darkTheme ? Colors.white : Colors.black),
-                        ),
-                        Text(
-                          """BelNet dVPN includes an optional ad blocker. When you turn it on, it blocks ads while you browse through using BelNet. BelNet also conceals your IP address, so your browsing history stays private from the sites you visit and from third parties. If the ad blocker is off, you may still see ads, but they won’t be based on your browsing history.""",
-                          style: TextStyle(
-                              fontSize:14,// mHeight * 0.056 / 3,
-                              fontFamily: "Poppins",
-                              color: appModel.darkTheme
-                                  ?  Color(0xffACACAC)  //Color(0xffA1A1C1) 
-                                  : Color(0xff737373)  //Color(0xff56566F)
-                                  ),
-                                   textAlign: TextAlign.justify
-                        ),
-                        Text(
-                          "\nWhere are the current exit nodes located?",
-                          style: TextStyle(
-                              fontSize:14,// mHeight * 0.060 / 3,
-                              fontFamily: "Poppins",
-                              fontWeight: FontWeight.w600,
-                              color:
-                                  appModel.darkTheme ? Colors.white : Colors.black),
-                        ),
-                        Text(
-                          """There are currently three active exit nodes maintained by the Beldex foundation. They are located in the Netherlands (2) and France (1).""",
-                          style: TextStyle(
-                              fontSize:14, //mHeight * 0.056 / 3,
-                              fontFamily: "Poppins",
-                              color: appModel.darkTheme
-                                  ?  Color(0xffACACAC)  //Color(0xffA1A1C1) 
-                                  : Color(0xff737373)  //Color(0xff56566F)
-                                  ),
-                                   textAlign: TextAlign.justify
-                        ),
-                        Text(
-                          "\nCan you set up an exit node?",
-                          style: TextStyle(
-                              fontSize:14,// mHeight * 0.060 / 3,
-                              fontFamily: "Poppins",
-                              fontWeight: FontWeight.w600,
-                              color:
-                                  appModel.darkTheme ? Colors.white : Colors.black),
-                        ),
-                        RichText(
-                          textAlign: TextAlign.justify,
-                            text: TextSpan(
-                                text:
-                                    """Yes, anyone can set up an exit node. Check the """,
-                                style: TextStyle(
-                                    fontSize:14,// mHeight * 0.056 / 3,
-                                    //fontWeight: FontWeight.w600,
-                                    fontFamily: 'Poppins',
-                                    color: appModel.darkTheme
-                                  ?  Color(0xffACACAC)  //Color(0xffA1A1C1) 
-                                  : Color(0xff737373)  //Color(0xff56566F)
-                                        ),
-                                children: [
-                                  TextSpan(
-                                      recognizer: TapGestureRecognizer()
-                                        ..onTap = (() async {
-                                          if (await canLaunchUrl(Uri.parse(
-                                              "https://belnet.beldex.io/"))) {
-                                            await launchUrl(
-                                                Uri.parse(
-                                                    "https://belnet.beldex.io/"),
-                                                mode:
-                                                    LaunchMode.externalApplication);
-                                          } else {
-                                            throw 'Could not launch https://belnet.beldex.io/';
-                                          }
-                                        }),
-                                      text: """Belnet""",
-                                      style: TextStyle(
-                                          decoration: TextDecoration.underline,
-                                          fontSize:14,// mHeight * 0.056 / 3,
-                                          fontFamily: "Poppins",
-                                          color: Colors.blue)),
-                                  TextSpan(
-                                    text:
-                                        """ website for complete documentation on how to set up an exit node.\nYou can also find the setup guide under """,
-                                    style: TextStyle(
-                                        fontSize:14,// mHeight * 0.056 / 3,
-                                        fontFamily: "Poppins",
-                                        color: appModel.darkTheme
-                                  ?  Color(0xffACACAC)  //Color(0xffA1A1C1) 
-                                  : Color(0xff737373)  //Color(0xff56566F)
-                                            ),
-                                  ),
-                                  TextSpan(
-                                      text: """Beldex docs""",
-                                      recognizer: TapGestureRecognizer()
-                                        ..onTap = (() async {
-                                          if (await canLaunchUrl(Uri.parse(
-                                              "https://docs.beldex.io/belnet/exit-node-setup-guide"))) {
-                                            await launchUrl(
-                                                Uri.parse(
-                                                    "https://docs.beldex.io/belnet/exit-node-setup-guide"),
-                                                mode:
-                                                    LaunchMode.externalApplication);
-                                          } else {
-                                            throw 'Could not launch https://docs.beldex.io/belnet/exit-node-setup-guide';
-                                          }
-                                        }),
-                                      style: TextStyle(
-                                          decoration: TextDecoration.underline,
-                                          fontSize:14,// mHeight * 0.056 / 3,
-                                          fontFamily: "Poppins",
-                                          color: Colors.blue)),
-                                  TextSpan(
-                                    text:
-                                        """. Exit node contributors will be rewarded and their node will be added to the BelNet app. To add your exit node to the BelNet app, reach out to """,
-                                    style: TextStyle(
-                                        fontSize:14,// mHeight * 0.056 / 3,
-                                        fontFamily: "Poppins",
-                                        color: appModel.darkTheme
-                                  ?  Color(0xffACACAC)  //Color(0xffA1A1C1) 
-                                  : Color(0xff737373)  //Color(0xff56566F)
-                                            ),
-                                             
-                                  ),
-                                 TextSpan(
-                                    text: """outreach@beldex.io""",
-                                    recognizer: TapGestureRecognizer()..onTap = (() {
-                                       Clipboard.setData(ClipboardData(text: "outreach@beldex.io"))
-                                  .then((value) => ScaffoldMessenger.of(context)
-                                      .showSnackBar(SnackBar(
-                                          backgroundColor: appModel.darkTheme
-                                              ? Colors.black.withOpacity(0.50)
-                                              : Colors.white,
-                                          behavior: SnackBarBehavior.floating,
-                                          duration: Duration(milliseconds: 200),
-                                          width: 200,
-                                          content: Text(
-                                            "Copied to clipboard!",
-                                            style: TextStyle(
-                                                color: appModel.darkTheme
-                                                    ? Colors.white
-                                                    : Colors.black),
-                                            textAlign: TextAlign.center,
-                                          )
-                                          //content: Text("Sending Message"),
-                                          )));
-                  
-                                    }),
-                                    style: TextStyle(
-                                      decoration: TextDecoration.underline,
-                                          fontSize:14,// mHeight * 0.056 / 3,
-                                          fontFamily: "Poppins",
-                                          color: Colors.blue
-                                    )
-                                 )
-                          
-                                ])),
-                        Text(
-                          "\nWhat are MNApps? ",
-                          style: TextStyle(
-                              fontSize:14,// mHeight * 0.060 / 3,
-                              fontFamily: "Poppins",
-                              fontWeight: FontWeight.w600,
-                              color:
-                                  appModel.darkTheme ? Colors.white : Colors.black),
-                        ),
-                        Text(
-                          """MNApps are decentralized applications hosted on BelNet.MNApps are confidentiality-focused applications and do not collect or reveal any personal information about the user.They can be accessed only by connecting to BelNet.Below is a sample MNApp that you can access by enabling BelNet:""",
-                          style: TextStyle(
-                              fontSize:14,// mHeight * 0.056 / 3,
-                              fontFamily: "Poppins",
-                              color: appModel.darkTheme
-                                  ?  Color(0xffACACAC)  //Color(0xffA1A1C1) 
-                                  : Color(0xff737373)  //Color(0xff56566F)
-                                  ),
-                                   textAlign: TextAlign.justify
-                        ),
-                        GestureDetector(
-                          onTap: () async {
-                            //FlutterClipboard.copy("http://cw41adqqhykuxw51xmagkkb3fixyieat1josbux13jn6o973tqgy.bdx/");
-                            if (await canLaunchUrl(Uri.parse(
-                                "http://explorer.bdx/"))) {
-                              await launchUrl(
-                                  Uri.parse(
-                                      "http://explorer.bdx/"),
-                                  mode: LaunchMode.externalApplication);
-                            } else {
-                              throw 'Could not launch http://explorer.bdx/';
-                            }
-                          },
-                          child: Text(
-                            """http://explorer.bdx/""",
-                            style: TextStyle(
-                                decoration: TextDecoration.underline,
-                                fontSize:14,// mHeight * 0.056 / 3,
-                                fontFamily: "Poppins",
-                                color: Colors.blue),
-                          ),
-                        ),
-                        Text(
-                          "\nWhat are BNS Names?",
-                          style: TextStyle(
-                              fontSize:14,// mHeight * 0.060 / 3,
-                              fontFamily: "Poppins",
-                              fontWeight: FontWeight.w600,
-                              color:
-                                  appModel.darkTheme ? Colors.white : Colors.black),
-                        ),
-                        Text(
-                          """BNS stands for Beldex Name Service. BNS names are human readable domain names on BelNet. BNS is a censorship-free, decentralized, unstoppable domain name service. It has many utilities. For example, BNS names could be mapped to MNApps to make them easily readable and discoverable.The Beldex team is researching the possibility of mapping BNS names to BChat IDs and your wallet address so you can send and receive messages as well as BDX with your BNS name. BNS names end with the top level domain .bdx. Example: yourname.bdx""",
-                          style: TextStyle(
-                              fontSize:14,// mHeight * 0.056 / 3,
-                              fontFamily: "Poppins",
-                              color: appModel.darkTheme
-                                  ?  Color(0xffACACAC)  //Color(0xffA1A1C1) 
-                                  : Color(0xff737373)  //Color(0xff56566F)
-                                  ),
-                                   textAlign: TextAlign.justify
-                        ),
-                        Text(
-                          "\nCredits:",
-                          style: TextStyle(
-                              fontSize:13,// mHeight * 0.060 / 3,
-                              fontFamily: "Poppins",
-                              fontWeight: FontWeight.w600,
-                              color:
-                                  appModel.darkTheme ? Colors.white : Colors.black),
-                        ),
-                        Text(
-                          """BelNet uses several protocols that were designed by the open source projects Tor, I2P, and Lokinet.\n""",
-                          style: TextStyle(
-                              fontSize:14,// mHeight * 0.056 / 3,
-                              fontFamily: "Poppins",
-                              color: appModel.darkTheme
-                                  ?  Color(0xffACACAC)  //Color(0xffA1A1C1) 
-                                  : Color(0xff737373)  //Color(0xff56566F)
-                                  ),
-                                   textAlign: TextAlign.justify
-                        ),
-                      ],
-                    ),
+                    // About text from the translations (aboutBody):
+                    // headings, "Label: text" lines and links are styled
+                    // the same way as the old hand-written page.
+                    child: _AboutText(
+                        text: context.l10n.aboutBody,
+                        dark: appModel.darkTheme),
                   )),
                             ),
                           ),
@@ -558,5 +193,121 @@ class NoGlowScrollBehavior extends ScrollBehavior {
   @override
   Widget buildOverscrollIndicator(BuildContext context, Widget child, ScrollableDetails details) {
     return child;
+  }
+}
+
+
+/// "ABOUT BELNET" -> ("ABOUT", " BELNET"): first word grey, the rest bright
+/// (design). Languages without a space show it all in the first colour.
+(String, String) _headerParts(String header) {
+  final i = header.indexOf(' ');
+  if (i <= 0) return (header, '');
+  return (header.substring(0, i), header.substring(i));
+}
+
+/// The About text (one translated string) laid out like the old page:
+/// the first line ("About BelNet") is dropped (the page title says it),
+/// questions and short "...:" lines are headings, "Label: text" lines get
+/// a bold label, web addresses open in the browser and e-mail addresses
+/// are copied.
+class _AboutText extends StatelessWidget {
+  const _AboutText({required this.text, required this.dark});
+
+  final String text;
+  final bool dark;
+
+  static final RegExp _link = RegExp(
+      r'(https?://[^\s]+)|([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})');
+  static final RegExp _labelLine = RegExp(r'^([^:：]{2,40})[:：]\s+(.+)$');
+
+  bool _isHeading(String line) {
+    final t = line.trim();
+    if (t.endsWith('?') || t.endsWith('？') || t.endsWith('؟')) return true;
+    return (t.endsWith(':') || t.endsWith('：')) && t.length <= 40;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final body = TextStyle(
+        fontSize: 14,
+        fontFamily: 'Poppins',
+        color: dark ? const Color(0xffACACAC) : const Color(0xff737373));
+    final heading = TextStyle(
+        fontSize: 14,
+        fontFamily: 'Poppins',
+        fontWeight: FontWeight.w600,
+        color: dark ? Colors.white : Colors.black);
+    final linkStyle = body.copyWith(
+        color: const Color(0xff00DC00), decoration: TextDecoration.underline);
+
+    List<InlineSpan> withLinks(String line) {
+      final spans = <InlineSpan>[];
+      var at = 0;
+      for (final m in _link.allMatches(line)) {
+        if (m.start > at) spans.add(TextSpan(text: line.substring(at, m.start)));
+        var target = m.group(0)!;
+        var tail = '';
+        while (target.isNotEmpty && '.,;)'.contains(target[target.length - 1])) {
+          tail = target[target.length - 1] + tail;
+          target = target.substring(0, target.length - 1);
+        }
+        final isUrl = m.group(1) != null;
+        spans.add(TextSpan(
+          text: target,
+          style: linkStyle,
+          recognizer: TapGestureRecognizer()
+            ..onTap = () async {
+              if (isUrl) {
+                final uri = Uri.tryParse(target);
+                if (uri != null) {
+                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+                }
+              } else {
+                await Clipboard.setData(ClipboardData(text: target));
+                showMessage(appL10n.toastCopied);
+              }
+            },
+        ));
+        if (tail.isNotEmpty) spans.add(TextSpan(text: tail));
+        at = m.end;
+      }
+      if (at < line.length) spans.add(TextSpan(text: line.substring(at)));
+      return spans;
+    }
+
+    final lines = text.split('\n');
+    // Drop the first non-empty line (the "About BelNet" title).
+    final first = lines.indexWhere((l) => l.trim().isNotEmpty);
+    final children = <Widget>[];
+    for (var i = first + 1; i < lines.length; i++) {
+      final line = lines[i].trimRight();
+      if (line.trim().isEmpty) continue;
+      if (_isHeading(line)) {
+        children.add(Padding(
+          padding: const EdgeInsets.only(top: 14, bottom: 2),
+          child: Text(line.trim(), style: heading),
+        ));
+        continue;
+      }
+      final label = _labelLine.firstMatch(line.trim());
+      final spans = label != null
+          ? <InlineSpan>[
+              TextSpan(text: '${label.group(1)}: ', style: heading),
+              ...withLinks(label.group(2)!),
+            ]
+          : withLinks(line.trim());
+      children.add(Padding(
+        padding: EdgeInsets.only(top: label != null ? 10 : 6),
+        child: RichText(
+          textAlign: TextAlign.justify,
+          text: TextSpan(style: body, children: spans),
+        ),
+      ));
+    }
+    children.add(const SizedBox(height: 16));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: children,
+    );
   }
 }

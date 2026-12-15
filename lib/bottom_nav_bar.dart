@@ -35,6 +35,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upgrader/upgrader.dart';
 import 'package:video_player/video_player.dart';
+import 'package:belnet_mobile/src/utils/l10n.dart';
 
 class MainBottomNavbar extends StatefulWidget {
   const MainBottomNavbar({super.key});
@@ -116,7 +117,7 @@ resetIfCustomExitnode(IpProvider ipProvider,IntroStateProvider introProvider,Nod
     introProvider.setIsCustomNode(false);
     ipProvider.resetCustomValue();
      nodeProvider.selectNode(3,'exit.bdx','France');
-    showMessage('Switching to default Exit Node');
+    showMessage(appL10n.toastSwitchingDefault);
   
 
 

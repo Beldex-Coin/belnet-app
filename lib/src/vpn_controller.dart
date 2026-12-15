@@ -27,6 +27,7 @@ import 'package:flutter/widgets.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:belnet_mobile/src/utils/l10n.dart';
 
 
 enum ConnectionStatus{
@@ -215,7 +216,7 @@ setForCustomExitnode(IpProvider ipProvider,IntroStateProvider introProvider,Node
     introProvider.setIsCustomNode(false);
     ipProvider.resetCustomValue();
      nodeProvider.selectNode(3,'exit.bdx','France');
-    showMessage('Switching to default Exit Node');
+    showMessage(appL10n.toastSwitchingDefault);
   }
 
 
@@ -261,12 +262,11 @@ print('THE LOADER VALUE IS 1----> ${loaderVideoProvider.isLoading}');
     // First-time bootstrap download failed on every seed URL: surface it
     // instead of failing silently (the old code swallowed this with print).
     logProvider.addLog('Bootstrap failed: ${e.message}');
-    vpnMapProvider?.markFailed('Network bootstrap could not be downloaded');
+    vpnMapProvider?.markFailed(appL10n.errorBootstrapDownload);
     introStateProvider.setGrantPermissionCount(1);
     loaderVideoProvider.setLoading(false);
     loaderVideoProvider.setConnectionStatus(ConnectionStatus.DISCONNECTED);
-    showMessage(
-        'Could not download network bootstrap - check your connection');
+    showMessage(appL10n.toastBootstrapDownloadFailed);
     return;
   }
   if (!result) {
@@ -329,7 +329,7 @@ print('CustomExitnode checking end');
          logProvider.addLog('Connection not ready in time ($reason)');
         vpnMapProvider?.markFailed(isCustomeExitNode
             ? 'Exit node is invalid or unreachable'
-            : 'Exit tunnel did not become ready');
+            : appL10n.errorExitTunnelNotReady);
         // Tear down and reset the UI unconditionally: the old code skipped
         // ALL cleanup when disconnectFromBelnet() returned false or threw,
         // leaving a spinning loader and (worse) a live tun interface - the
@@ -346,11 +346,9 @@ print('CustomExitnode checking end');
         if (isCustomeExitNode) {
           introStateProvider.setIsCustomNode(false);
           nodeProvider.selectNode(3, 'exit.bdx', 'France');
-          showMessage(
-              'Exit Node is invalid or unreachable. Switching to default Exit Node');
+          showMessage(appL10n.toastExitInvalidSwitchingDefault);
         } else {
-          showMessage(
-              'Could not establish Belnet connection. Please try again.');
+          showMessage(appL10n.toastConnectFailed);
         }
       },
     );
@@ -358,10 +356,10 @@ print('CustomExitnode checking end');
     // The native service refused to start: reset the UI instead of leaving
     // it stuck on "Connecting".
     logProvider.addLog('Belnet service could not be started');
-    vpnMapProvider?.markFailed('BelNet service could not be started');
+    vpnMapProvider?.markFailed(appL10n.errorServiceNotStarted);
     loaderVideoProvider.setLoading(false);
     loaderVideoProvider.setConnectionStatus(ConnectionStatus.DISCONNECTED);
-    showMessage('Could not establish Belnet connection. Please try again.');
+    showMessage(appL10n.toastConnectFailed);
   }
 
 
@@ -388,7 +386,7 @@ Future<void> _recoverBrokenTunnel(
   try {
     final exitNode = Settings.getInstance()!.exitNode ?? 'exit.bdx';
     logProvider.addLog('Exit node unreachable - attempting recovery');
-    showMessage('Exit node unreachable, reconnecting...');
+    showMessage(appL10n.toastExitUnreachableReconnecting);
 
     // Attempt 1: remap the current exit and verify.
     await BelnetLib.unmapExitNode(exitNode);
@@ -406,7 +404,7 @@ Future<void> _recoverBrokenTunnel(
     // await _disconnectFromBelnet(vpnConnectionProvider, loaderVideoProvider,
     //     ipProvider, logProvider, introStateProvider, nodeProvider,
     //     tunnelHealthProvider);
-    showMessage('Unprecedented traffic with Exit node. Please change exit node and retry');
+    showMessage(appL10n.toastUnprecedentedTraffic);
   } finally {
     _recoveryInProgress = false;
   }
@@ -470,13 +468,13 @@ String stringBeforeSpace(String value) {
       loaderVideoProvider.setLoading(false);
       logProvider.addLog('Connected to ${Settings.getInstance()!.exitNode!}');
       loaderVideoProvider.setConnectionStatus(ConnectionStatus.CONNECTED);
-      showMessage('Exit node switched successfully');
+      showMessage(appL10n.changeNodeSwitched);
     },
     onFailed: (reason) {
       loaderVideoProvider.setLoading(false);
       loaderVideoProvider.setConnectionStatus(ConnectionStatus.CONNECTED);
       logProvider.addLog('Exit node swap not confirmed ($reason)');
-      showMessage('Could not verify exit node switch');
+      showMessage(appL10n.toastExitSwitchUnverified);
     },
   );
 

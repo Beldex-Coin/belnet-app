@@ -102,19 +102,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                     onTap: provider.showGeneral,
                                     child: SvgPicture.asset('assets/images/dark_theme/back_split_tunnel.svg',color: appModel.darkTheme ? Colors.white : Colors.black,)),
                                     
-                                  Padding(
+                                  // Expanded: the title takes the free width, so
+                                  // the LIVE badge sits at the right edge (a
+                                  // Flexible + Spacer split it in half and put
+                                  // the badge in the middle).
+                                  Expanded(
+                                    child: Padding(
                                     padding: const EdgeInsets.symmetric(horizontal:  8.0),
-                                    child: Text(switch (provider.currentView) {
+                                    child: Text(maxLines: 1, overflow: TextOverflow.ellipsis, switch (provider.currentView) {
                                       SettingsView.adBlocker => t.settingsAdBlocker,
                                       SettingsView.hops => t.settingsHops,
                                       SettingsView.language => t.settingsLanguage,
                                       _ => t.settingsSplitTunneling,
                                     },style: TextStyle(fontFamily: 'Poppins',fontSize: 16),),
                                   ),
-                                  if (provider.currentView == SettingsView.hops) ...[
-                                    const Spacer(),
+                                  ),
+                                  if (provider.currentView == SettingsView.hops)
                                     const HopsLiveBadge(),
-                                  ],
                                 ],
                               ),
                             ): SizedBox.shrink(),
@@ -226,13 +230,17 @@ class _GeneralSettingsViewState extends State<GeneralSettingsView> {
             child: Row(
              mainAxisAlignment: MainAxisAlignment.spaceBetween,
              children: [
-               Row(
+               Expanded(
+                 child: Row(
                  children: [
                    SvgPicture.asset('assets/images/light_theme/light_Theme.svg',color: appModel.darkTheme ? Colors.white : null,),
-                   Padding(
+                   Flexible(
+                     child: Padding(
             padding: EdgeInsets.only(left: 10),
-            child: Text(t.settingsDarkTheme,style: TextStyle(fontFamily: 'Poppins',fontSize: 14),))
+            child: Text(t.settingsDarkTheme,maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: 'Poppins',fontSize: 14),)),
+                   )
                  ],
+               ),
                ),
                FlutterSwitch(
                 width: 45.0,
@@ -288,21 +296,25 @@ class _GeneralSettingsViewState extends State<GeneralSettingsView> {
                crossAxisAlignment: CrossAxisAlignment.center,
                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                children: [
-                  Row(
+                  Expanded(
+                    child: Row(
            children: [
              SvgPicture.asset('assets/images/light_theme/Split Tunneling.svg',color: appModel.darkTheme ? Colors.white : null,),
-             Padding(
+             Flexible(
+               child: Padding(
            padding: const EdgeInsets.only(left: 10.0),
            child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.baseline,textBaseline: TextBaseline.alphabetic,
             children: [
-              Text(t.settingsSplitTunneling,style: TextStyle(fontFamily: 'Poppins',fontSize: 14)),
-              Text(appSelectingProvider.isSPEnabled ? t.settingsOn : t.settingsOff,style: TextStyle(fontFamily: 'Poppins',fontSize: 12,color: Color(0xff8D8D8D)))
+              Text(t.settingsSplitTunneling,maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: 'Poppins',fontSize: 14)),
+              Text(appSelectingProvider.isSPEnabled ? t.settingsOn : t.settingsOff,maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: 'Poppins',fontSize: 12,color: Color(0xff8D8D8D)))
             ],
            ),
                   ),
+             ),
            ],
+                  ),
                   ),
                   
            Padding(
@@ -324,13 +336,17 @@ class _GeneralSettingsViewState extends State<GeneralSettingsView> {
             child: Row(
              mainAxisAlignment: MainAxisAlignment.spaceBetween,
              children: [
-               Row(
+               Expanded(
+                 child: Row(
                  children: [
                    SvgPicture.asset('assets/images/light_theme/Link 2.svg',color: appModel.darkTheme ? Colors.white : null,),
-                   Padding(
+                   Flexible(
+                     child: Padding(
             padding: EdgeInsets.only(left: 10),
-            child: Text(t.settingsAutoConnect,style: TextStyle(fontFamily: 'Poppins',fontSize: 14),))
+            child: Text(t.settingsAutoConnect,maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: 'Poppins',fontSize: 14),)),
+                   )
                  ],
+               ),
                ),
                loaderVideoProvider.conStatus == ConnectionStatus.CONNECTING ?
                     
@@ -473,7 +489,7 @@ child:Row(
         SvgPicture.asset('assets/images/dark_theme/Report an Issue.svg'),
         Padding(
           padding: EdgeInsets.only(left: 5),
-          child: Text(context.l10n.settingsReportIssue,style: TextStyle(fontFamily: 'Poppins',fontSize: 14),))
+          child: Text(context.l10n.settingsReportIssue,maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: 'Poppins',fontSize: 14),))
       ],
     ),
     
@@ -587,13 +603,17 @@ class SettingOptionContainer extends StatelessWidget {
       child:Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
+          Expanded(
+            child: Row(
             children: [
               SvgPicture.asset(icon,color: appModel.darkTheme ? Colors.white : null,), //'assets/images/dark_theme/About.svg'
-              Padding(
+              Flexible(
+                child: Padding(
                 padding: EdgeInsets.only(left: 10),
-                child: Text(name,style: TextStyle(fontFamily: 'Poppins',fontSize: 14),))
+                child: Text(name,maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: 'Poppins',fontSize: 14),)),
+              )
             ],
+          ),
           ),
           isArrow == true ? Padding(
                padding: const EdgeInsets.symmetric(horizontal:  8.0),

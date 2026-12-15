@@ -18,6 +18,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:glass_kit/glass_kit.dart';
 import 'package:provider/provider.dart';
+import 'package:belnet_mobile/src/utils/l10n.dart';
 
 class CustomAddExitNodeDialog extends StatefulWidget {
   @override
@@ -94,14 +95,19 @@ class _CustomAddExitNodeDialogState extends State<CustomAddExitNodeDialog> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                Icon(Icons.close_rounded,color: Colors.transparent,),
-                Text(
-                  'Add Exit Node',
+                Flexible(
+                  child: Text(
+                  context.l10n.addExitNodeTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                     color:appModel.darkTheme ? Colors.white : Colors.black,
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
                     fontFamily: 'Poppins'
                   ),
+                ),
                 ),
                  GestureDetector(
                   onTap: ()=> Navigator.pop(context),
@@ -114,7 +120,7 @@ class _CustomAddExitNodeDialogState extends State<CustomAddExitNodeDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
              children: [
                Text(
-                  'Exit Node',
+                  context.l10n.addExitNodeExitNode,
                   style: TextStyle(
                     color:appModel.darkTheme ? Colors.white : Colors.black,
                     fontSize: 12,
@@ -145,7 +151,7 @@ class _CustomAddExitNodeDialogState extends State<CustomAddExitNodeDialog> {
                  ],
                 style: TextStyle(color: Color(0xff00DC00)),
                 decoration: InputDecoration(
-                  hintText: 'Exit Node',
+                  hintText: context.l10n.addExitNodeExitNode,
                  border: InputBorder.none,
                  counterText: "",
                   hintStyle: TextStyle(color: Colors.grey,fontSize: 12),
@@ -169,7 +175,7 @@ class _CustomAddExitNodeDialogState extends State<CustomAddExitNodeDialog> {
                 ):SizedBox.shrink(),
             SizedBox(height: 10,),
             Text(
-                  'DNS',
+                  context.l10n.addExitNodeDns,
                   style: TextStyle(
                     color:isAuthCode ? appModel.darkTheme ? Colors.white : Colors.black : Color(0xff90909A),
                     fontSize: 12,
@@ -199,7 +205,7 @@ class _CustomAddExitNodeDialogState extends State<CustomAddExitNodeDialog> {
                 style: TextStyle(color:Color(0xff00DC00)),
                 keyboardType: TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
-                  hintText: 'DNS',
+                  hintText: context.l10n.addExitNodeDns,
                  border: InputBorder.none,
                  counterText: "",
                   hintStyle: TextStyle(color: Colors.grey,fontSize: 12),
@@ -274,7 +280,7 @@ class _CustomAddExitNodeDialogState extends State<CustomAddExitNodeDialog> {
                               Padding(
                     padding: const EdgeInsets.only(left: 10.0, right: 8.0),
                     child: Text(
-                      'DNS',
+                      context.l10n.addExitNodeDns,
                       style: TextStyle(
                           color: appModel.darkTheme ? Colors.white : Colors.black,
                           fontSize:
@@ -297,24 +303,24 @@ class _CustomAddExitNodeDialogState extends State<CustomAddExitNodeDialog> {
                     },
                   );
                  if(_exitNodeController.text.trim().isEmpty && _authCodeController.text.trim().isEmpty){
-                    _exitNodeError = "Exit node should not  be empty";
-                     _exitNodeError = "Please enter a valid Exit Node";
+                    _exitNodeError = context.l10n.addExitNodeEmpty;
+                     _exitNodeError = context.l10n.toastInvalidExitNode;
                  }
                   if (_exitNodeController.text == null || _exitNodeController.text == "") {
                     setState(() {
-                      _exitNodeError = "Exit node should not  be empty";
+                      _exitNodeError = context.l10n.addExitNodeEmpty;
                       //color = "red";
                     });
                   } 
                   else if (_exitNodeController.text.length > 56) {
                     setState(() {
-                      _exitNodeError = "Please enter a valid Exit Node";
+                      _exitNodeError = context.l10n.toastInvalidExitNode;
                     });
                   } 
                   else if (_exitNodeController.text.isNotEmpty &&
                       !_exitNodeController.text.endsWith(".bdx")) {
                     setState(() {
-                      _exitNodeError = "Please enter a valid Exit Node";
+                      _exitNodeError = context.l10n.toastInvalidExitNode;
                       print(
                           "is contain method call ${!_exitNodeController.text.contains(".bdx")}");
                       //color = "red";
@@ -351,7 +357,7 @@ class _CustomAddExitNodeDialogState extends State<CustomAddExitNodeDialog> {
                         Navigator.pop(context);
                       } else {
                         setState((() {
-                          _authCodeError = "Please enter a valid DNS";
+                          _authCodeError = context.l10n.addExitNodeInvalidDns;
                         }));
                       }
                     }
@@ -370,7 +376,7 @@ class _CustomAddExitNodeDialogState extends State<CustomAddExitNodeDialog> {
                       child: 
                           Center(
                               child: Text(
-                              "OK",
+                              context.l10n.commonOk,
                               style: TextStyle(
                                    color:(_authCodeError == null && _exitNodeError == null) && (_authCodeController.text.trim().isNotEmpty && _exitNodeController.text.trim().isNotEmpty) ? Color(0xff0B0B0B): Color(0xff737373), //isSet ?
                                   //     Colors.white, // : Color(0xff56566F),
@@ -391,7 +397,7 @@ class _CustomAddExitNodeDialogState extends State<CustomAddExitNodeDialog> {
                       child: 
                           Center(
                               child: Text(
-                              "OK",
+                              context.l10n.commonOk,
                               style: TextStyle(
                                    color:(_authCodeError == null && _exitNodeError == null) && (_authCodeController.text.trim().isNotEmpty && _exitNodeController.text.trim().isNotEmpty) ? Colors.black: Color(0xffACACAC), //isSet ?
                                   //     Colors.white, // : Color(0xff56566F),

@@ -165,10 +165,15 @@ class LanguageProvider extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       final v = prefs.getString(_prefKey);
-      if (v == _deviceValue) {
+      if (v == null || v == _deviceValue) {
+        // Fresh install, or "Use device language" left on.
         _useDevice = true;
-      } else if (v != null && kAppLanguages.any((l) => l.code == v)) {
+      } else if (kAppLanguages.any((l) => l.code == v)) {
+        // A language picked in the list: keep using it on every launch.
+        // (Before, _useDevice stayed at its default true here, so the app
+        // went back to the phone's language after a restart.)
         _code = v;
+        _useDevice = false;
       }
       notifyListeners();
       _applyLocale();

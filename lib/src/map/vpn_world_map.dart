@@ -13,6 +13,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:provider/provider.dart';
+import 'package:belnet_mobile/src/utils/l10n.dart';
 
 enum _MarkerKind { origin, exit }
 
@@ -1402,7 +1403,7 @@ class _VpnWorldMapState extends State<VpnWorldMap>
                   child: Center(
                     child: _loadError != null
                         ? Text(
-                            'Map unavailable',
+                            context.l10n.mapUnavailable,
                             style: TextStyle(
                               fontFamily: 'Poppins',
                               fontSize: 12,
@@ -1629,19 +1630,21 @@ class _StatusBlock extends StatelessWidget {
     late final String title;
     late Widget detail;
     var blinking = false;
+    var failed = false;
+    final t = context.l10n;
 
     if (stage != null) {
       switch (stage!) {
         case ConnectStage.findingRoute:
           dot = s.textMuted;
-          label = 'CONNECTING';
+          label = t.homeConnectingButton;
           title = 'FINDING ROUTE';
           detail = Text('Searching Beldex nodes…', style: s.mono());
           blinking = true;
           break;
         case ConnectStage.hoppingNodes:
           dot = s.textMuted;
-          label = 'CONNECTING';
+          label = t.homeConnectingButton;
           title = 'HOPPING NODES';
           detail = ValueListenableBuilder<int>(
             valueListenable: hopShown,
@@ -1675,23 +1678,24 @@ class _StatusBlock extends StatelessWidget {
           break;
         case VpnMapPhase.connecting:
           dot = s.textMuted;
-          label = 'CONNECTING';
+          label = t.homeConnectingButton;
           title = 'FINDING ROUTE';
           detail = Text('Searching Beldex nodes…', style: s.mono());
           blinking = true;
           break;
         case VpnMapPhase.disconnecting:
           dot = s.amber;
-          label = 'DISCONNECTING';
+          label = t.homeDisconnectingButton;
           title = exitName;
           detail = Text('Closing tunnel…', style: s.mono());
           blinking = true;
           break;
         case VpnMapPhase.failed:
           dot = s.red;
-          label = 'CONNECTION FAILED';
+          label = t.statusConnectionFailed.toUpperCase();
+          failed = true;
           title = exitName;
-          detail = Text(p.failureReason ?? 'Could not connect',
+          detail = Text(p.failureReason ?? t.errorCouldNotConnect,
               maxLines: 1, overflow: TextOverflow.ellipsis, style: s.mono());
           break;
         case VpnMapPhase.disconnected:
@@ -1701,10 +1705,10 @@ class _StatusBlock extends StatelessWidget {
           final ip = p.originalIp;
           detail = Text(
             ip != null
-                ? 'Your location · $ip'
+                ? '${t.homeYourLocation} · $ip'
                 : (p.originalLocationLoading
-                    ? 'Your location · detecting…'
-                    : 'Your location'),
+                    ? '${t.homeYourLocation} · detecting…'
+                    : t.homeYourLocation),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: s.mono(),
@@ -1741,14 +1745,18 @@ class _StatusBlock extends StatelessWidget {
               children: [
                 _BlinkDot(color: dot, blinking: blinking),
                 const SizedBox(width: 6),
-                Text(
+                Flexible(
+                  child: Text(
                   label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: s.label(
                     // PROTECTED / ROUTE FOUND are green in the design.
                     color: identical(dot, s.green)
                         ? s.green
-                        : (label == 'CONNECTION FAILED' ? s.red : null),
+                        : (failed ? s.red : null),
                   ),
+                ),
                 ),
               ],
             ),
@@ -1770,7 +1778,7 @@ class _StatusBlock extends StatelessWidget {
     final name = p.exit.location?.country ?? p.exit.country;
     return (name == null || name.trim().isEmpty)
         // Shown while the exit's country is still being looked up.
-        ? 'FETCHING COUNTRY…'
+        ? appL10n.homeFetchingCountry.toUpperCase()
         : name.trim().toUpperCase();
   }
 

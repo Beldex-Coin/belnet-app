@@ -17,6 +17,7 @@ import 'package:belnet_mobile/src/utils/styles.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:belnet_mobile/src/utils/l10n.dart';
 
 /// SharedPreferences flag: the V3 onboarding has been completed.
 const String kOnboardingSeenKey = 'onboarding_v3_seen';
@@ -615,8 +616,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                     // below it, as close as in the design.
                     // Tagline under the logo (design): thin monospace,
                     // smaller and dimmer; shown on the splash too.
-                    const Text(
-                      'Decentralised VPN by Beldex',
+                    Text(
+                      context.l10n.welcomeTagline,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontFamily: 'RobotoMono',
@@ -676,10 +677,10 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                       ),
                     ),
                     const SizedBox(height: 22),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Text(
-                        'Your traffic hops through Beldex Masternodes, so no one can see where you go',
+                        context.l10n.welcomeDescription,
                         textAlign: TextAlign.center,
                         // Design: Inter, smaller, two lines.
                         style: TextStyle(
@@ -703,8 +704,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                           border: Border.all(
                               color: const Color(0xff8D8D8D), width: 1),
                         ),
-                        child: const Text(
-                          'Next',
+                        child: Text(
+                          context.l10n.welcomeNext,
                           style: TextStyle(
                             fontFamily: 'Poppins',
                             color: Color(0xff0B0B0B),

@@ -14,6 +14,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:glass_kit/glass_kit.dart';
 import 'package:gradient_borders/box_borders/gradient_box_border.dart';
 import 'package:provider/provider.dart';
+import 'package:belnet_mobile/src/utils/l10n.dart';
 
 class ExitNodesScreen extends StatefulWidget {
   @override
@@ -130,7 +131,7 @@ void showCustomDialog(BuildContext context,AppModel appModel) {
         resizeToAvoidBottomInset: false,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
-          title: Text( 'Change node', style: TextStyle(fontFamily: 'Poppins',fontSize: 18,fontWeight: FontWeight.w600),),
+          title: Text( context.l10n.changeNodeTitle, style: TextStyle(fontFamily: 'Poppins',fontSize: 18,fontWeight: FontWeight.w600),),
               centerTitle: true,
           leading: Padding(
             padding: const EdgeInsets.only(left:  8.0),
@@ -364,7 +365,7 @@ void showCustomDialog(BuildContext context,AppModel appModel) {
                         children: [
                             SvgPicture.asset('assets/images/dark_theme/add_exit_node.svg',color:loaderVideoProvider.conStatus != ConnectionStatus.DISCONNECTED || !introProvider.showButton ? Color(0xff737373) : Color(0xff0B0B0B)),
                             SizedBox(width: 5,),
-                            Text('Add Exit Node',style: TextStyle(color: loaderVideoProvider.conStatus != ConnectionStatus.DISCONNECTED || !introProvider.showButton ? Color(0xff737373) : Color(0xff0B0B0B),fontFamily: 'Poppins',fontWeight: FontWeight.w600),)
+                            Text(context.l10n.homeAddExitNode,style: TextStyle(color: loaderVideoProvider.conStatus != ConnectionStatus.DISCONNECTED || !introProvider.showButton ? Color(0xff737373) : Color(0xff0B0B0B),fontFamily: 'Poppins',fontWeight: FontWeight.w600),)
                         ],
                       ),
                     ):
@@ -390,7 +391,7 @@ void showCustomDialog(BuildContext context,AppModel appModel) {
                       children: [
                           SvgPicture.asset('assets/images/dark_theme/add_exit_node.svg',color:loaderVideoProvider.conStatus != ConnectionStatus.DISCONNECTED || !introProvider.showButton ? Color(0xffACACAC) : Color(0xff00DC00)),
                           SizedBox(width: 5,),
-                          Text('Add Exit Node',style: TextStyle(color:loaderVideoProvider.conStatus != ConnectionStatus.DISCONNECTED || !introProvider.showButton ? Color(0xffACACAC) : Color(0xffEBEBEB),fontFamily: 'Poppins',fontWeight: FontWeight.w600),)
+                          Text(context.l10n.homeAddExitNode,style: TextStyle(color:loaderVideoProvider.conStatus != ConnectionStatus.DISCONNECTED || !introProvider.showButton ? Color(0xffACACAC) : Color(0xffEBEBEB),fontFamily: 'Poppins',fontWeight: FontWeight.w600),)
                       ],
                     ),
                   ),
@@ -613,7 +614,7 @@ class _NodeTabScreenState extends State<NodeTabScreen> {
         //             Padding(
         //               padding: const EdgeInsets.only(left: 8.0),
         //               child: Text(
-        //                 type == 'Contributor exit node' ? ' Contributor Nodes' : 'Beldex Nodes',
+        //                 type == 'Contributor exit node' ? ' ${context.l10n.changeNodeContributorNodes}' : context.l10n.changeNodeBeldexNodes,
         //                 style: TextStyle(
         //                   color: selectedType == 'Contributor exit node' && type == 'Contributor exit node'
         //                       ? Color(0xFF0094FF)
@@ -664,10 +665,16 @@ appModel.darkTheme ?
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.only(left: 8.0),
+                    // Long translations ("Nodos de colaboradores") shrink
+                    // to fit the tab instead of overflowing.
+                    Flexible(
+                      child: Padding(
+                      padding: const EdgeInsets.only(left: 8.0, right: 6.0),
+                      child: FittedBox(
+                      fit: BoxFit.scaleDown,
                       child: Text(
-                        type == 'Contributor exit node' ? ' Contributor Nodes' : 'Beldex Nodes',
+                        type == 'Contributor exit node' ? context.l10n.changeNodeContributorNodes : context.l10n.changeNodeBeldexNodes,
+                        maxLines: 1,
                         style: TextStyle(
                           color: 
                           // selectedType == 'Contributor exit node' && type == 'Contributor exit node'
@@ -682,6 +689,8 @@ appModel.darkTheme ?
                           fontWeight: selectedType != type ? FontWeight.w100 : FontWeight.w600,
                         ),
                       ),
+                    ),
+                    ),
                     ),
                     Text(
                       '$count',
@@ -754,7 +763,7 @@ appModel.darkTheme ?
         //             Padding(
         //               padding: const EdgeInsets.only(left: 8.0),
         //               child: Text(
-        //                 type == 'Contributor exit node' ? ' Contributor Nodes' : 'Beldex Nodes',
+        //                 type == 'Contributor exit node' ? ' ${context.l10n.changeNodeContributorNodes}' : context.l10n.changeNodeBeldexNodes,
         //                 style: TextStyle(
         //                   color: selectedType == 'Contributor exit node' && type == 'Contributor exit node'
         //                       ? Color(0xFF0094FF)
@@ -806,10 +815,16 @@ appModel.darkTheme ?
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.only(left: 8.0),
+                    // Long translations ("Nodos de colaboradores") shrink
+                    // to fit the tab instead of overflowing.
+                    Flexible(
+                      child: Padding(
+                      padding: const EdgeInsets.only(left: 8.0, right: 6.0),
+                      child: FittedBox(
+                      fit: BoxFit.scaleDown,
                       child: Text(
-                        type == 'Contributor exit node' ? ' Contributor Nodes' : 'Beldex Nodes',
+                        type == 'Contributor exit node' ? context.l10n.changeNodeContributorNodes : context.l10n.changeNodeBeldexNodes,
+                        maxLines: 1,
                         style: TextStyle(
                           color: 
                           // selectedType == 'Contributor exit node' && type == 'Contributor exit node'
@@ -824,6 +839,8 @@ appModel.darkTheme ?
                           fontWeight: selectedType != type ? FontWeight.w100 : FontWeight.w600,
                         ),
                       ),
+                    ),
+                    ),
                     ),
                     Text(
                       '$count',
@@ -895,7 +912,7 @@ appModel.darkTheme ?
         //             Padding(
         //               padding: const EdgeInsets.only(left: 8.0),
         //               child: Text(
-        //                 type == 'Contributor exit node' ? ' Contributor Nodes' : 'Beldex Nodes',
+        //                 type == 'Contributor exit node' ? ' ${context.l10n.changeNodeContributorNodes}' : context.l10n.changeNodeBeldexNodes,
         //                 style: TextStyle(
         //                   color: selectedType == 'Contributor exit node' && type == 'Contributor exit node'
         //                       ? Color(0xFF0094FF)
@@ -977,7 +994,7 @@ appModel.darkTheme ?
         //             Padding(
         //               padding: const EdgeInsets.only(left: 8.0),
         //               child: Text(
-        //                 type == 'Contributor exit node' ? ' Contributor Nodes' : 'Beldex Nodes',
+        //                 type == 'Contributor exit node' ? ' ${context.l10n.changeNodeContributorNodes}' : context.l10n.changeNodeBeldexNodes,
         //                 style: TextStyle(
         //                   color: selectedType == 'Contributor exit node' && type == 'Contributor exit node'
         //                       ? Color(0xFF0094FF)
@@ -1065,16 +1082,16 @@ appModel.darkTheme ?
             return GestureDetector(
               onTap:(){ //isConnect ||
               if(loaderVideoProvider.conStatus == ConnectionStatus.CONNECTING){
-                 showMessage('Please disconnect the current node to select the new node');
+                 showMessage(appL10n.toastDisconnectToSelect);
                   return;
               }
                 
                if(isConnect && isSelected && loaderVideoProvider.fromChangeNode){
-                showMessage('This node is already selected.Please select another one from the list');
+                showMessage(appL10n.toastNodeAlreadySelected);
                 return;
                }
                if(isConnect && !isSelected && !loaderVideoProvider.fromChangeNode){
-                showMessage('Please disconnect the current node to select the new node');
+                showMessage(appL10n.toastDisconnectToSelect);
                 return;
                }
                
@@ -1387,9 +1404,9 @@ class _SwitchNodeDialogState extends State<SwitchNodeDialog> {
           child: Column(
              mainAxisSize: MainAxisSize.min,
             children: [
-                Text("Switch Node", style: TextStyle(fontSize: 19,fontWeight: FontWeight.w600,fontFamily: 'Poppins')),
+                Text(context.l10n.changeNodeSwitchTitle, style: TextStyle(fontSize: 19,fontWeight: FontWeight.w600,fontFamily: 'Poppins')),
                   SizedBox(height: 10),
-                  Text("Do you want to switch with the selected node?",textAlign: TextAlign.center,style: TextStyle(fontSize: 17,fontFamily: 'Poppins'),),
+                  Text(context.l10n.changeNodeSwitchConfirm,textAlign: TextAlign.center,style: TextStyle(fontSize: 17,fontFamily: 'Poppins'),),
                   SizedBox(height: 20),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1417,7 +1434,7 @@ class _SwitchNodeDialogState extends State<SwitchNodeDialog> {
                                            borderColor: Colors.transparent,
                               height: 45,
                             //  decoration: BoxDecoration(color:Colors.grey.withOpacity(0.3)),
-                              child: Center(child: Text("Cancel",style: TextStyle(color: Color(0xffACACAC),fontSize: 15,fontFamily: 'Poppins', fontWeight: FontWeight.w300),))),
+                              child: Center(child: Text(context.l10n.commonCancel,style: TextStyle(color: Color(0xffACACAC),fontSize: 15,fontFamily: 'Poppins', fontWeight: FontWeight.w300),))),
                           ),
                        // ),
                       ),SizedBox(width: 8,),
@@ -1467,7 +1484,7 @@ class _SwitchNodeDialogState extends State<SwitchNodeDialog> {
                                           //  borderColor: Color(0xff00DC00),
                                             height: 45,
                                             //decoration: BoxDecoration(border: Border.all(color: Color(0xff00DC00))),
-                                            child: Center(child: Text("OK",style: TextStyle(fontSize: 15, color: Colors.black , fontWeight: FontWeight.w700)))),
+                                            child: Center(child: Text(context.l10n.commonOk,style: TextStyle(fontSize: 15, color: Colors.black , fontWeight: FontWeight.w700)))),
                                         ),
                       )
                     ],

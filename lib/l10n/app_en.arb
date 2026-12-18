@@ -731,5 +731,169 @@
   "hopsPathEndSubtitle": "Path end · used to reach the exit and services",
   "@hopsPathEndSubtitle": {
     "description": "Hops screen: under 'BelNet network'"
+  },
+  "adBlockerTurnOnToDownload": "Turn on the Ad Blocker to download its filter lists.",
+  "@adBlockerTurnOnToDownload": {
+    "description": "Ad Blocker: toast when refresh is tapped while it is off"
+  },
+  "adBlockerStatBlocked": "Ads & trackers\nblocked",
+  "@adBlockerStatBlocked": {
+    "description": "Ad Blocker: counter label (two lines)"
+  },
+  "adBlockerStatDomains": "Domains in\nfilter lists",
+  "@adBlockerStatDomains": {
+    "description": "Ad Blocker: counter label (two lines)"
+  },
+  "adBlockerStatDataSaved": "Data saved\nthis session",
+  "@adBlockerStatDataSaved": {
+    "description": "Ad Blocker: counter label (two lines)"
+  },
+  "adBlockerFilterLists": "Filter lists",
+  "@adBlockerFilterLists": {
+    "description": "Ad Blocker: filter lists section title"
+  },
+  "adBlockerFilterListsCount": "Filter lists ({count})",
+  "@adBlockerFilterListsCount": {
+    "description": "Ad Blocker: filter lists section title with the number of lists",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "6"
+      }
+    }
+  },
+  "adBlockerCheckForUpdates": "Check for updates",
+  "@adBlockerCheckForUpdates": {
+    "description": "Ad Blocker: refresh button tooltip"
+  },
+  "adBlockerListsInfo": "Lists download once and update automatically every 24 hours.",
+  "@adBlockerListsInfo": {
+    "description": "Ad Blocker: note under the lists while off"
+  },
+  "adBlockerBasicListFailed": "Couldn't download filter lists · using a basic list · tap ⟳ to retry",
+  "@adBlockerBasicListFailed": {
+    "description": "Ad Blocker status: lists could not be downloaded (⟳ is the refresh button)"
+  },
+  "adBlockerBasicListWaiting": "Using a basic list until the filter lists download",
+  "@adBlockerBasicListWaiting": {
+    "description": "Ad Blocker status: basic list in use"
+  },
+  "adBlockerActiveProtecting": "Active · protecting connected apps",
+  "@adBlockerActiveProtecting": {
+    "description": "Ad Blocker status: on and blocking"
+  },
+  "adBlockerReconnectToApply": "Reconnect BelNet to activate",
+  "@adBlockerReconnectToApply": {
+    "description": "Ad Blocker status: needs a reconnect"
+  },
+  "adBlockerOnWhenConnected": "On · protects apps when BelNet is connected",
+  "@adBlockerOnWhenConnected": {
+    "description": "Ad Blocker status: on, BelNet not connected"
+  },
+  "adBlockerSourceDownloading": "Downloading…",
+  "@adBlockerSourceDownloading": {
+    "description": "Filter list row: downloading"
+  },
+  "adBlockerSourceDownloadingPercent": "Downloading… {percent}%",
+  "@adBlockerSourceDownloadingPercent": {
+    "description": "Filter list row: downloading with progress",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "42"
+      }
+    }
+  },
+  "adBlockerSourceWaiting": "Waiting",
+  "@adBlockerSourceWaiting": {
+    "description": "Filter list row: waiting for its turn"
+  },
+  "adBlockerSourceDomains": "{count} domains",
+  "@adBlockerSourceDomains": {
+    "description": "Filter list row: number of domains (already formatted, e.g. 12,345)",
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "12,345"
+      }
+    }
+  },
+  "adBlockerSourceUpdated": "updated {ago}",
+  "@adBlockerSourceUpdated": {
+    "description": "Filter list row: when it was updated; {ago} is timeJustNow / timeMinutesAgo / ...",
+    "placeholders": {
+      "ago": {
+        "type": "String",
+        "example": "5 min ago"
+      }
+    }
+  },
+  "adBlockerSourceLastUpdateFailed": "last update failed",
+  "@adBlockerSourceLastUpdateFailed": {
+    "description": "Filter list row: last update failed"
+  },
+  "adBlockerSourceFailed": "Download failed · will retry",
+  "@adBlockerSourceFailed": {
+    "description": "Filter list row: download failed"
+  },
+  "adBlockerSourceNotDownloaded": "Not downloaded yet",
+  "@adBlockerSourceNotDownloaded": {
+    "description": "Filter list row: not downloaded"
+  },
+  "timeJustNow": "just now",
+  "@timeJustNow": {
+    "description": "Time: less than a minute ago"
+  },
+  "timeMinutesAgo": "{n} min ago",
+  "@timeMinutesAgo": {
+    "description": "Time: minutes ago",
+    "placeholders": {
+      "n": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "timeHoursAgo": "{n} h ago",
+  "@timeHoursAgo": {
+    "description": "Time: hours ago",
+    "placeholders": {
+      "n": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "timeDaysAgo": "{n} d ago",
+  "@timeDaysAgo": {
+    "description": "Time: days ago",
+    "placeholders": {
+      "n": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "homeProtection": "PROTECTION",
+  "@homeProtection": {
+    "description": "Home panel: section label (capitals)"
+  },
+  "protectionDisconnectFirst": "Please disconnect BelNet to turn {feature} on or off.",
+  "@protectionDisconnectFirst": {
+    "description": "Home panel toast; {feature} is 'Ad Blocker' or 'Block malware' (translated)",
+    "placeholders": {
+      "feature": {
+        "type": "String",
+        "example": "Ad Blocker"
+      }
+    }
+  },
+  "commonRetry": "Retry",
+  "exitNodeLoadFailed": "Couldn't load the exit nodes",
+  "@commonRetry": {
+    "description": "Button: try the failed action again (No internet screen, Change node list)"
+  },
+  "@exitNodeLoadFailed": {
+    "description": "Change node: the exit node list could not be loaded"
   }
 }

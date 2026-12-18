@@ -548,4 +548,112 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get hopsPathEndSubtitle =>
       'Path end · used to reach the exit and services';
+
+  @override
+  String get adBlockerTurnOnToDownload =>
+      'Turn on the Ad Blocker to download its filter lists.';
+
+  @override
+  String get adBlockerStatBlocked => 'Ads & trackers\nblocked';
+
+  @override
+  String get adBlockerStatDomains => 'Domains in\nfilter lists';
+
+  @override
+  String get adBlockerStatDataSaved => 'Data saved\nthis session';
+
+  @override
+  String get adBlockerFilterLists => 'Filter lists';
+
+  @override
+  String adBlockerFilterListsCount(int count) {
+    return 'Filter lists ($count)';
+  }
+
+  @override
+  String get adBlockerCheckForUpdates => 'Check for updates';
+
+  @override
+  String get adBlockerListsInfo =>
+      'Lists download once and update automatically every 24 hours.';
+
+  @override
+  String get adBlockerBasicListFailed =>
+      'Couldn\'t download filter lists · using a basic list · tap ⟳ to retry';
+
+  @override
+  String get adBlockerBasicListWaiting =>
+      'Using a basic list until the filter lists download';
+
+  @override
+  String get adBlockerActiveProtecting => 'Active · protecting connected apps';
+
+  @override
+  String get adBlockerReconnectToApply => 'Reconnect BelNet to activate';
+
+  @override
+  String get adBlockerOnWhenConnected =>
+      'On · protects apps when BelNet is connected';
+
+  @override
+  String get adBlockerSourceDownloading => 'Downloading…';
+
+  @override
+  String adBlockerSourceDownloadingPercent(int percent) {
+    return 'Downloading… $percent%';
+  }
+
+  @override
+  String get adBlockerSourceWaiting => 'Waiting';
+
+  @override
+  String adBlockerSourceDomains(String count) {
+    return '$count domains';
+  }
+
+  @override
+  String adBlockerSourceUpdated(String ago) {
+    return 'updated $ago';
+  }
+
+  @override
+  String get adBlockerSourceLastUpdateFailed => 'last update failed';
+
+  @override
+  String get adBlockerSourceFailed => 'Download failed · will retry';
+
+  @override
+  String get adBlockerSourceNotDownloaded => 'Not downloaded yet';
+
+  @override
+  String get timeJustNow => 'just now';
+
+  @override
+  String timeMinutesAgo(int n) {
+    return '$n min ago';
+  }
+
+  @override
+  String timeHoursAgo(int n) {
+    return '$n h ago';
+  }
+
+  @override
+  String timeDaysAgo(int n) {
+    return '$n d ago';
+  }
+
+  @override
+  String get homeProtection => 'PROTECTION';
+
+  @override
+  String protectionDisconnectFirst(String feature) {
+    return 'Please disconnect BelNet to turn $feature on or off.';
+  }
+
+  @override
+  String get commonRetry => 'Retry';
+
+  @override
+  String get exitNodeLoadFailed => 'Couldn\'t load the exit nodes';
 }

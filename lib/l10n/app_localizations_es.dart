@@ -170,10 +170,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsSplitTunneling => 'Túnel dividido';
 
   @override
-  String get settingsOn => 'En';
+  String get settingsOn => 'Activado';
 
   @override
-  String get settingsOff => 'Apagado';
+  String get settingsOff => 'Desactivado';
 
   @override
   String get splitTunnelingSearchApps => 'Buscar aplicaciones';
@@ -512,10 +512,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get hopsPathsBuilt => 'Rutas creadas';
 
   @override
-  String get hopsReady => 'Listas';
+  String get hopsReady => 'Preparadas';
 
   @override
-  String get hopsHopsEach => 'Saltos cada una';
+  String get hopsHopsEach => 'Saltos por ruta';
 
   @override
   String get hopsActive => 'Activa';
@@ -555,4 +555,114 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get hopsPathEndSubtitle =>
       'Fin de la ruta · se usa para llegar a la salida y a los servicios';
+
+  @override
+  String get adBlockerTurnOnToDownload =>
+      'Activa el bloqueador de anuncios para descargar sus listas de filtros.';
+
+  @override
+  String get adBlockerStatBlocked => 'Anuncios y rastreadores\nbloqueados';
+
+  @override
+  String get adBlockerStatDomains => 'Dominios en\nlistas de filtros';
+
+  @override
+  String get adBlockerStatDataSaved => 'Datos ahorrados\nen esta sesión';
+
+  @override
+  String get adBlockerFilterLists => 'Listas de filtros';
+
+  @override
+  String adBlockerFilterListsCount(int count) {
+    return 'Listas de filtros ($count)';
+  }
+
+  @override
+  String get adBlockerCheckForUpdates => 'Buscar actualizaciones';
+
+  @override
+  String get adBlockerListsInfo =>
+      'Las listas se descargan una vez y se actualizan automáticamente cada 24 horas.';
+
+  @override
+  String get adBlockerBasicListFailed =>
+      'No se pudieron descargar las listas de filtros · usando una lista básica · toca ⟳ para reintentar';
+
+  @override
+  String get adBlockerBasicListWaiting =>
+      'Usando una lista básica hasta que se descarguen las listas de filtros';
+
+  @override
+  String get adBlockerActiveProtecting =>
+      'Activo · protegiendo las apps conectadas';
+
+  @override
+  String get adBlockerReconnectToApply =>
+      'Vuelve a conectar BelNet para activar';
+
+  @override
+  String get adBlockerOnWhenConnected =>
+      'Activado · protege las apps cuando BelNet está conectado';
+
+  @override
+  String get adBlockerSourceDownloading => 'Descargando…';
+
+  @override
+  String adBlockerSourceDownloadingPercent(int percent) {
+    return 'Descargando… $percent%';
+  }
+
+  @override
+  String get adBlockerSourceWaiting => 'En espera';
+
+  @override
+  String adBlockerSourceDomains(String count) {
+    return '$count dominios';
+  }
+
+  @override
+  String adBlockerSourceUpdated(String ago) {
+    return 'actualizado $ago';
+  }
+
+  @override
+  String get adBlockerSourceLastUpdateFailed => 'la última actualización falló';
+
+  @override
+  String get adBlockerSourceFailed => 'Error de descarga · se reintentará';
+
+  @override
+  String get adBlockerSourceNotDownloaded => 'Aún no descargado';
+
+  @override
+  String get timeJustNow => 'justo ahora';
+
+  @override
+  String timeMinutesAgo(int n) {
+    return 'hace $n min';
+  }
+
+  @override
+  String timeHoursAgo(int n) {
+    return 'hace $n h';
+  }
+
+  @override
+  String timeDaysAgo(int n) {
+    return 'hace $n d';
+  }
+
+  @override
+  String get homeProtection => 'PROTECCIÓN';
+
+  @override
+  String protectionDisconnectFirst(String feature) {
+    return 'Por favor, desconecta BelNet para activar o desactivar $feature.';
+  }
+
+  @override
+  String get commonRetry => 'Reintentar';
+
+  @override
+  String get exitNodeLoadFailed => 'No se pudieron cargar los nodos de salida';
 }

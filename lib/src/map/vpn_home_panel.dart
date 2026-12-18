@@ -16,6 +16,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lottie/lottie.dart';
 import 'package:provider/provider.dart';
 import 'package:belnet_mobile/src/utils/l10n.dart';
+import 'package:belnet_mobile/src/widget/english_width_text.dart';
 
 /// Bottom panel of the home screen (V3 design): exit node, connect button,
 /// and - when expanded (tap the arrow or swipe up) - live speeds, session
@@ -153,6 +154,7 @@ class _VpnHomePanelState extends State<VpnHomePanel> {
                   Flexible(child: _Chip(
                     style: s,
                     label: context.l10n.changeNodeTitle,
+                    englishLabel: englishL10n.changeNodeTitle,
                     fill: s.changeNodeFill,
                     border: s.changeNodeBorder,
                     textColor: s.changeNodeText,
@@ -162,6 +164,7 @@ class _VpnHomePanelState extends State<VpnHomePanel> {
                   Flexible(child: _Chip(
                     style: s,
                     label: context.l10n.homeAddExitNode,
+                    englishLabel: englishL10n.homeAddExitNode,
                     icon: Icons.add,
                     fill: s.chipFill,
                     border: canAdd ? s.chipGreenBorder : s.chipBorder,
@@ -190,7 +193,7 @@ class _VpnHomePanelState extends State<VpnHomePanel> {
                         children: [
                           _StatsRow(style: s, map: map),
                           const SizedBox(height: 18),
-                          Text('PROTECTION', style: s.label(color: s.textMuted)),
+                          Text(context.l10n.homeProtection, style: s.label(color: s.textMuted)),
                           const SizedBox(height: 12),
                           _ProtectionRows(style: s, editable: idle),
                         ],
@@ -217,6 +220,7 @@ class _Chip extends StatelessWidget {
   const _Chip({
     required this.style,
     required this.label,
+    required this.englishLabel,
     required this.fill,
     required this.border,
     required this.textColor,
@@ -226,6 +230,10 @@ class _Chip extends StatelessWidget {
 
   final VpnHomeStyle style;
   final String label;
+
+  /// The English label: the chip keeps its English width in every
+  /// language (longer translations end with "…").
+  final String englishLabel;
   final IconData? icon;
   final Color fill;
   final Color border;
@@ -253,10 +261,9 @@ class _Chip extends StatelessWidget {
                 const SizedBox(width: 5),
               ],
               Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                child: EnglishWidthText(
+                  text: label,
+                  english: englishLabel,
                   style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 11,
@@ -640,7 +647,7 @@ class _ProtectionRow extends StatelessWidget {
             onChanged: editable
                 ? onChanged
                 : (_) => showMessage(
-                    'Please disconnect BelNet to turn $title on or off.'),
+                    context.l10n.protectionDisconnectFirst(title)),
           ),
         ),
       ],
@@ -813,7 +820,7 @@ class _ConnectButton extends StatelessWidget {
                       fontFamily: 'Poppins',
                       fontSize: 13.5,
                       fontWeight: FontWeight.w600,
-                      letterSpacing: 3.5,
+                      letterSpacing: connectLabelSpacing(context, 3.5),
                       color: s.buttonText,
                     ),
                   ),
@@ -836,17 +843,50 @@ class _ConnectingButton extends StatelessWidget {
 
   final VpnHomeStyle style;
 
-  /// Lottie canvas (396 x 62) and where the label starts in it: just right
-  /// of the shield, which sits at x 105-127.
+  /// Lottie canvas (396 x 62). The shield sits at x 105-127 and the
+  /// English label runs from x 148 to x 291, so shield and label together
+  /// are centred in the button (centre x 198).
   static const double _canvasWidth = 396;
-  static const double _labelStart = 148;
+  static const double _shieldLeft = 105;
+  static const double _shieldToLabel = 148 - 105; // shield + gap
+  static const double _englishLabelWidth = 291 - 148;
+
+  TextStyle _textStyle(BuildContext context) => TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: 13.5,
+        fontWeight: FontWeight.w600,
+        letterSpacing: connectLabelSpacing(context, 4.5),
+        color: style.dark ? const Color(0xffEBEBEB) : const Color(0xff222222),
+      );
+
+  /// How far (in canvas units) the shield moves so that shield and label
+  /// stay centred together, as in English. A label shorter than the
+  /// English one (接続中, 连接中, 연결 중, …) moves the shield right; a
+  /// longer one keeps the shield where the design has it, and runs on
+  /// towards the right border (shrinking if it still doesn't fit).
+  double _shieldShift(BuildContext context, String text, double width) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: _textStyle(context)),
+      maxLines: 1,
+      textDirection: Directionality.of(context),
+    )..layout();
+    final textWidth = painter.width * _canvasWidth / width;
+    painter.dispose();
+    if (textWidth >= _englishLabelWidth) return 0;
+    return (_englishLabelWidth - textWidth) / 2;
+  }
 
   @override
   Widget build(BuildContext context) {
     final s = style;
+    final text = context.l10n.homeConnectingButton;
     return SizedBox(
       height: 51,
       child: LayoutBuilder(builder: (context, box) {
+        final width = box.maxWidth;
+        final shift = _shieldShift(context, text, width);
+        final labelLeft =
+            (_shieldLeft + shift + _shieldToLabel) * width / _canvasWidth;
         return Stack(
           fit: StackFit.expand,
           children: [
@@ -857,29 +897,35 @@ class _ConnectingButton extends StatelessWidget {
               fit: BoxFit.fill,
               repeat: true,
               frameRate: FrameRate.max,
+              // Both shield layers move together with the label.
+              delegates: shift == 0
+                  ? null
+                  : LottieDelegates(values: [
+                      ValueDelegate.transformPosition(
+                          const ['Logo · colour (breathe)'],
+                          value: Offset(shift, 0)),
+                      ValueDelegate.transformPosition(
+                          const ['Logo · grey'],
+                          value: Offset(shift, 0)),
+                    ]),
             ),
-            Padding(
-              padding: EdgeInsets.only(
-                  left: box.maxWidth * _labelStart / _canvasWidth),
+            Positioned(
+              left: labelLeft,
+              right: 14,
+              top: 0,
+              bottom: 0,
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(
-                  context.l10n.homeConnectingButton,
-                  maxLines: 1,
-                  softWrap: false,
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 4.5,
-                    color: s.dark
-                        ? const Color(0xffEBEBEB)
-                        : const Color(0xff222222),
+                    text,
+                    maxLines: 1,
+                    softWrap: false,
+                    textDirection: Directionality.of(context),
+                    style: _textStyle(context),
                   ),
-                ),
                 ),
               ),
             ),
@@ -887,6 +933,23 @@ class _ConnectingButton extends StatelessWidget {
         );
       }),
     );
+  }
+}
+
+/// Letter spacing for the CONNECT / CONNECTING labels. The wide spacing of
+/// the design suits Latin capitals; Arabic letters must stay joined and
+/// Thai marks attached, and CJK / Korean glyphs are already wide.
+double connectLabelSpacing(BuildContext context, double latin) {
+  switch (Localizations.localeOf(context).languageCode) {
+    case 'ar':
+    case 'th':
+      return 0;
+    case 'ja':
+    case 'zh':
+    case 'ko':
+      return latin / 3;
+    default:
+      return latin;
   }
 }
 

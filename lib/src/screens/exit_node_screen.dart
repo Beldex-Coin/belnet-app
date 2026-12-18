@@ -15,6 +15,7 @@ import 'package:glass_kit/glass_kit.dart';
 import 'package:gradient_borders/box_borders/gradient_box_border.dart';
 import 'package:provider/provider.dart';
 import 'package:belnet_mobile/src/utils/l10n.dart';
+import 'package:belnet_mobile/src/widget/english_width_text.dart';
 
 class ExitNodesScreen extends StatefulWidget {
   @override
@@ -365,7 +366,9 @@ void showCustomDialog(BuildContext context,AppModel appModel) {
                         children: [
                             SvgPicture.asset('assets/images/dark_theme/add_exit_node.svg',color:loaderVideoProvider.conStatus != ConnectionStatus.DISCONNECTED || !introProvider.showButton ? Color(0xff737373) : Color(0xff0B0B0B)),
                             SizedBox(width: 5,),
-                            Text(context.l10n.homeAddExitNode,style: TextStyle(color: loaderVideoProvider.conStatus != ConnectionStatus.DISCONNECTED || !introProvider.showButton ? Color(0xff737373) : Color(0xff0B0B0B),fontFamily: 'Poppins',fontWeight: FontWeight.w600),)
+                            // Same width as the English button in every
+                            // language; longer text ends with "…".
+                            EnglishWidthText(text: context.l10n.homeAddExitNode, english: englishL10n.homeAddExitNode, style: TextStyle(color: loaderVideoProvider.conStatus != ConnectionStatus.DISCONNECTED || !introProvider.showButton ? Color(0xff737373) : Color(0xff0B0B0B),fontFamily: 'Poppins',fontWeight: FontWeight.w600),)
                         ],
                       ),
                     ):
@@ -391,7 +394,7 @@ void showCustomDialog(BuildContext context,AppModel appModel) {
                       children: [
                           SvgPicture.asset('assets/images/dark_theme/add_exit_node.svg',color:loaderVideoProvider.conStatus != ConnectionStatus.DISCONNECTED || !introProvider.showButton ? Color(0xffACACAC) : Color(0xff00DC00)),
                           SizedBox(width: 5,),
-                          Text(context.l10n.homeAddExitNode,style: TextStyle(color:loaderVideoProvider.conStatus != ConnectionStatus.DISCONNECTED || !introProvider.showButton ? Color(0xffACACAC) : Color(0xffEBEBEB),fontFamily: 'Poppins',fontWeight: FontWeight.w600),)
+                          EnglishWidthText(text: context.l10n.homeAddExitNode, english: englishL10n.homeAddExitNode, style: TextStyle(color:loaderVideoProvider.conStatus != ConnectionStatus.DISCONNECTED || !introProvider.showButton ? Color(0xffACACAC) : Color(0xffEBEBEB),fontFamily: 'Poppins',fontWeight: FontWeight.w600),)
                       ],
                     ),
                   ),
@@ -467,7 +470,8 @@ class _NodeTabScreenState extends State<NodeTabScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              "Couldn't load the exit nodes",
+              context.l10n.exitNodeLoadFailed,
+              textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 14,
@@ -481,7 +485,7 @@ class _NodeTabScreenState extends State<NodeTabScreen> {
               onPressed: nodeProvider.fetchNodes,
               icon: const Icon(Icons.refresh, color: Color(0xff00DC00)),
               label: Text(
-                'Retry',
+                context.l10n.commonRetry,
                 style: TextStyle(
                   fontFamily: 'Poppins',
                   fontWeight: FontWeight.w600,

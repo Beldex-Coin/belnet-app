@@ -54,6 +54,7 @@ class NoInternetConnection extends StatelessWidget {
                     child: Center(
                       child: Text(
                         context.l10n.errorNoInternetTitle,
+                        textAlign: TextAlign.center,
                         style: TextStyle(
                             color: appModel.darkTheme
                                 ? Color(0xffEBEBEB)
@@ -113,15 +114,19 @@ class NoInternetConnection extends StatelessWidget {
                             children: [
                               Icon(Icons.wifi,size:22 ,color: Color(0xff00DC00),),
                               SizedBox(width: 8,),
-                              Text(
-                                'Retry',
-                                style: TextStyle(
-                                  color:appModel.darkTheme ? Color(0xffEBEBEB) : Color(0xff222222),
-                                  fontFamily: 'Poppins',
-                                  fontWeight: FontWeight.w600,
-                                  fontSize:22
-                                      //MediaQuery.of(context).size.height * 0.07 / 3,
-                                  // fontWeight: FontWeight.w900
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    context.l10n.commonRetry,
+                                    maxLines: 1,
+                                    style: TextStyle(
+                                      color:appModel.darkTheme ? Color(0xffEBEBEB) : Color(0xff222222),
+                                      fontFamily: 'Poppins',
+                                      fontWeight: FontWeight.w600,
+                                      fontSize:22
+                                    ),
+                                  ),
                                 ),
                               ),
                             ],
@@ -167,14 +172,20 @@ class NoInternetConnection extends StatelessWidget {
                             children: [
                               Icon(Icons.wifi,color: Color(0xff00B400),),
                               SizedBox(width: 8,),
-                              Text(
-                                'Retry',
-                                style: TextStyle(
-                                  color:Color(0xff222222),
-                                  fontFamily: 'Poppins',
-                                  fontSize:
-                                      MediaQuery.of(context).size.height * 0.07 / 3,
-                                   fontWeight: FontWeight.w700
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    context.l10n.commonRetry,
+                                    maxLines: 1,
+                                    style: TextStyle(
+                                      color:Color(0xff222222),
+                                      fontFamily: 'Poppins',
+                                      fontSize:
+                                          MediaQuery.of(context).size.height * 0.07 / 3,
+                                       fontWeight: FontWeight.w700
+                                    ),
+                                  ),
                                 ),
                               ),
                             ],

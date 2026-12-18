@@ -48,6 +48,9 @@ void main() async {
   // Saved Ad Blocker preference, so Settings shows the right switch
   // position immediately after the app is reopened.
   await AdBlockerProvider.preload();
+  // Saved app language (Settings > Language), so the first frame is
+  // already in the chosen language and not the phone's.
+  await LanguageProvider.preload();
   await BlockMalwareProvider.preload();
 
   // await LocalNotificationService.initializedNotification();

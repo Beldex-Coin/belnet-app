@@ -37,10 +37,12 @@ class _LanguageScreenState extends State<LanguageScreen> {
   List<AppLanguage> get _filtered {
     final q = _query.trim().toLowerCase();
     if (q.isEmpty) return kAppLanguages;
+    final ui = Localizations.localeOf(context).languageCode;
     return kAppLanguages
         .where((l) =>
             l.nativeName.toLowerCase().contains(q) ||
             l.englishName.toLowerCase().contains(q) ||
+            LanguageProvider.nameIn(l, ui).toLowerCase().contains(q) ||
             l.code.toLowerCase().startsWith(q))
         .toList();
   }
@@ -128,7 +130,8 @@ class _LanguageScreenState extends State<LanguageScreen> {
                 if (showDeviceRow && index == 0) {
                   return _row(
                     title: t.languageUseDevice,
-                    subtitle: LanguageProvider.deviceLanguageLabel,
+                    subtitle: LanguageProvider.deviceLanguageLabelIn(
+                        Localizations.localeOf(context).languageCode),
                     titleColor: text,
                     muted: muted,
                     trailing: FlutterSwitch(
@@ -161,7 +164,10 @@ class _LanguageScreenState extends State<LanguageScreen> {
                   opacity: readOnly ? 0.4 : 1,
                   child: _row(
                     title: l.nativeName,
-                    subtitle: l.englishName,
+                    // Name in the app's current language (CLDR), e.g.
+                    // "Anglais" under "English" when the app is in French.
+                    subtitle: LanguageProvider.nameIn(
+                        l, Localizations.localeOf(context).languageCode),
                     titleColor: checked ? _accent(dark) : text,
                     muted: muted,
                     trailing: _CheckBox(checked: checked, dark: dark),

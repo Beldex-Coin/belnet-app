@@ -31,3 +31,7 @@ AppLocalizations get appL10n {
   }
   return lookupAppLocalizations(const Locale('en'));
 }
+
+/// The English texts (template ARB), e.g. to keep a button as wide as in
+/// the English design.
+final AppLocalizations englishL10n = lookupAppLocalizations(const Locale('en'));

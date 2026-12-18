@@ -78,7 +78,16 @@ class _MyWidgetState extends State<AboutPage> with SingleTickerProviderStateMixi
           title: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    RichText(
+                    // Longer translations ("À PROPOS DE BELNET",
+                    // "INFORMAZIONI SU BELNET") stay on one line and shrink
+                    // to fit instead of wrapping under the close button.
+                    Expanded(
+                      child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: RichText(
+                        maxLines: 1,
+                        softWrap: false,
                         text: TextSpan(
                             text: _headerParts(context.l10n.aboutHeader).$1,
                             style: TextStyle(
@@ -103,6 +112,8 @@ class _MyWidgetState extends State<AboutPage> with SingleTickerProviderStateMixi
                                   fontFamily: 'Conthrax',
                                   color:appModel.darkTheme ? const Color(0xffEBEBEB) : Color(0xff222222)))
                         ])),
+                      ),
+                    ),
                     
                   ],
                 ),

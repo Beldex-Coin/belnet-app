@@ -42,7 +42,7 @@
   "analyticsMyIp": "Mon adresse IP",
   "analyticsVpnIp": "Adresse IP du VPN",
   "analyticsDownload": "Télécharger",
-  "analyticsUpload": "Télécharger",
+  "analyticsUpload": "Importer",
   "analyticsMinuteAgo": "Il y a une minute",
   "analyticsNow": "Maintenant",
   "analyticsLogs": "bûches",

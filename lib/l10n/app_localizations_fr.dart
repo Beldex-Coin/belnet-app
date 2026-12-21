@@ -137,7 +137,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get analyticsDownload => 'Télécharger';
 
   @override
-  String get analyticsUpload => 'Télécharger';
+  String get analyticsUpload => 'Importer';
 
   @override
   String get analyticsMinuteAgo => 'Il y a une minute';

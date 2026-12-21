@@ -166,10 +166,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsDarkTheme => 'ダークテーマ';
 
   @override
-  String get settingsSplitTunneling => '分割トンネル工法';
+  String get settingsSplitTunneling => 'スプリットトンネリング';
 
   @override
-  String get settingsOn => 'の上';
+  String get settingsOn => 'オン';
 
   @override
   String get settingsOff => 'オフ';
@@ -236,7 +236,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get adBlockerAdsTrackers => '広告とトラッカー';
 
   @override
-  String get settingsBlockMalware => 'マルウェアをブロックする';
+  String get settingsBlockMalware => 'マルウェアをブロック';
 
   @override
   String get settingsBlockMalwareDescription =>
@@ -470,10 +470,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get hopsReadingRoutes => '経路を読み込み中…';
 
   @override
-  String get hopsRoutesUnavailable => '経路を取得できません';
+  String get hopsRoutesUnavailable => '経路は利用できません';
 
   @override
-  String get hopsNotReported => 'BelNet から経路が報告されませんでした。下に引いてもう一度お試しください。';
+  String get hopsNotReported => 'BelNet は先ほど経路を報告しませんでした。下に引いてもう一度お試しください。';
 
   @override
   String get hopsPathsAppear => 'BelNet が経路を構築すると、ここに表示されます。';
@@ -505,7 +505,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get hopsActive => 'アクティブ';
 
   @override
-  String get hopsStandby => '待機中';
+  String get hopsStandby => 'スタンバイ';
 
   @override
   String get hopsBuilding => '構築中';
@@ -530,11 +530,116 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get hopsExitNodeSubtitle => '出口ノード · トラフィックはここでインターネットに出ます';
+  String get hopsExitNodeSubtitle => '出口ノード · トラフィックはここでインターネットに到達します';
 
   @override
   String get hopsBelnetNetwork => 'BelNet ネットワーク';
 
   @override
   String get hopsPathEndSubtitle => '経路の終点 · 出口やサービスへの到達に使用';
+
+  @override
+  String get adBlockerTurnOnToDownload =>
+      'フィルターリストをダウンロードするには広告ブロッカーをオンにしてください。';
+
+  @override
+  String get adBlockerStatBlocked => 'ブロックした\n広告とトラッカー';
+
+  @override
+  String get adBlockerStatDomains => 'フィルターリストの\nドメイン';
+
+  @override
+  String get adBlockerStatDataSaved => 'このセッションで\n節約したデータ';
+
+  @override
+  String get adBlockerFilterLists => 'フィルターリスト';
+
+  @override
+  String adBlockerFilterListsCount(int count) {
+    return 'フィルターリスト ($count)';
+  }
+
+  @override
+  String get adBlockerCheckForUpdates => 'アップデートを確認';
+
+  @override
+  String get adBlockerListsInfo => 'リストは一度ダウンロードされ、24時間ごとに自動で更新されます。';
+
+  @override
+  String get adBlockerBasicListFailed =>
+      'フィルターリストをダウンロードできませんでした · 基本リストを使用中 · ⟳ をタップして再試行';
+
+  @override
+  String get adBlockerBasicListWaiting => 'フィルターリストのダウンロードまで基本リストを使用中';
+
+  @override
+  String get adBlockerActiveProtecting => 'アクティブ · 接続中のアプリを保護しています';
+
+  @override
+  String get adBlockerReconnectToApply => '有効にするには BelNet に再接続してください';
+
+  @override
+  String get adBlockerOnWhenConnected => 'オン · BelNet 接続時にアプリを保護';
+
+  @override
+  String get adBlockerSourceDownloading => 'ダウンロード中…';
+
+  @override
+  String adBlockerSourceDownloadingPercent(int percent) {
+    return 'ダウンロード中… $percent%';
+  }
+
+  @override
+  String get adBlockerSourceWaiting => '待機中';
+
+  @override
+  String adBlockerSourceDomains(String count) {
+    return '$count ドメイン';
+  }
+
+  @override
+  String adBlockerSourceUpdated(String ago) {
+    return '$agoに更新';
+  }
+
+  @override
+  String get adBlockerSourceLastUpdateFailed => '前回の更新に失敗';
+
+  @override
+  String get adBlockerSourceFailed => 'ダウンロード失敗 · 再試行します';
+
+  @override
+  String get adBlockerSourceNotDownloaded => '未ダウンロード';
+
+  @override
+  String get timeJustNow => 'たった今';
+
+  @override
+  String timeMinutesAgo(int n) {
+    return '$n分前';
+  }
+
+  @override
+  String timeHoursAgo(int n) {
+    return '$n時間前';
+  }
+
+  @override
+  String timeDaysAgo(int n) {
+    return '$n日前';
+  }
+
+  @override
+  String get homeProtection => '保護';
+
+  @override
+  String protectionDisconnectFirst(String feature) {
+    return '$feature をオンまたはオフにするには BelNet を切断してください。';
+  }
+
+  @override
+  String get commonRetry => '再試行';
+
+  @override
+  String get exitNodeLoadFailed => '出口ノードを読み込めませんでした';
 }

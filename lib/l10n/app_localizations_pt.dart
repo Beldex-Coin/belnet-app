@@ -43,7 +43,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get homeDownload => 'Download';
 
   @override
-  String get homeFetchingCountry => 'País atraente…';
+  String get homeFetchingCountry => 'Buscando país…';
 
   @override
   String get homeDisconnectingEllipsis => 'Desconectando…';
@@ -170,10 +170,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsSplitTunneling => 'Túneis divididos';
 
   @override
-  String get settingsOn => 'Sobre';
+  String get settingsOn => 'Ativado';
 
   @override
-  String get settingsOff => 'Desligado';
+  String get settingsOff => 'Desativado';
 
   @override
   String get splitTunnelingSearchApps => 'Aplicativos de busca';
@@ -515,7 +515,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get hopsReady => 'Prontas';
 
   @override
-  String get hopsHopsEach => 'Saltos cada';
+  String get hopsHopsEach => 'Saltos por rota';
 
   @override
   String get hopsActive => 'Ativa';
@@ -555,4 +555,113 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get hopsPathEndSubtitle =>
       'Fim da rota · usada para chegar à saída e aos serviços';
+
+  @override
+  String get adBlockerTurnOnToDownload =>
+      'Ative o bloqueador de anúncios para baixar as listas de filtros.';
+
+  @override
+  String get adBlockerStatBlocked => 'Anúncios e rastreadores\nbloqueados';
+
+  @override
+  String get adBlockerStatDomains => 'Domínios nas\nlistas de filtros';
+
+  @override
+  String get adBlockerStatDataSaved => 'Dados economizados\nnesta sessão';
+
+  @override
+  String get adBlockerFilterLists => 'Listas de filtros';
+
+  @override
+  String adBlockerFilterListsCount(int count) {
+    return 'Listas de filtros ($count)';
+  }
+
+  @override
+  String get adBlockerCheckForUpdates => 'Verificar atualizações';
+
+  @override
+  String get adBlockerListsInfo =>
+      'As listas são baixadas uma vez e atualizadas automaticamente a cada 24 horas.';
+
+  @override
+  String get adBlockerBasicListFailed =>
+      'Não foi possível baixar as listas de filtros · usando uma lista básica · toque em ⟳ para tentar novamente';
+
+  @override
+  String get adBlockerBasicListWaiting =>
+      'Usando uma lista básica até as listas de filtros serem baixadas';
+
+  @override
+  String get adBlockerActiveProtecting =>
+      'Ativo · protegendo os apps conectados';
+
+  @override
+  String get adBlockerReconnectToApply => 'Reconecte o BelNet para ativar';
+
+  @override
+  String get adBlockerOnWhenConnected =>
+      'Ativado · protege os apps quando o BelNet está conectado';
+
+  @override
+  String get adBlockerSourceDownloading => 'Baixando…';
+
+  @override
+  String adBlockerSourceDownloadingPercent(int percent) {
+    return 'Baixando… $percent%';
+  }
+
+  @override
+  String get adBlockerSourceWaiting => 'Aguardando';
+
+  @override
+  String adBlockerSourceDomains(String count) {
+    return '$count domínios';
+  }
+
+  @override
+  String adBlockerSourceUpdated(String ago) {
+    return 'atualizado $ago';
+  }
+
+  @override
+  String get adBlockerSourceLastUpdateFailed => 'a última atualização falhou';
+
+  @override
+  String get adBlockerSourceFailed => 'Falha no download · tentará novamente';
+
+  @override
+  String get adBlockerSourceNotDownloaded => 'Ainda não baixado';
+
+  @override
+  String get timeJustNow => 'agora mesmo';
+
+  @override
+  String timeMinutesAgo(int n) {
+    return 'há $n min';
+  }
+
+  @override
+  String timeHoursAgo(int n) {
+    return 'há $n h';
+  }
+
+  @override
+  String timeDaysAgo(int n) {
+    return 'há $n d';
+  }
+
+  @override
+  String get homeProtection => 'PROTEÇÃO';
+
+  @override
+  String protectionDisconnectFirst(String feature) {
+    return 'Por favor, desconecte o BelNet para ativar ou desativar $feature.';
+  }
+
+  @override
+  String get commonRetry => 'Tentar novamente';
+
+  @override
+  String get exitNodeLoadFailed => 'Não foi possível carregar os nós de saída';
 }

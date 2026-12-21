@@ -28,7 +28,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeStatus => 'Trạng thái';
 
   @override
-  String get homeConnecting => 'Kết nối';
+  String get homeConnecting => 'Đang kết nối';
 
   @override
   String get homeConnected => 'Đã kết nối';
@@ -70,7 +70,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeDisconnectingButton => 'NGẮT KẾT NỐI';
 
   @override
-  String get homeSession => 'PHIÊN HỌP';
+  String get homeSession => 'PHIÊN';
 
   @override
   String get homeDownloadLabel => 'TẢI XUỐNG';

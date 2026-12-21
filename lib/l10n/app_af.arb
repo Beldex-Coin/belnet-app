@@ -29,7 +29,7 @@
   "changeNodeSwitched": "Uitgangsknoop suksesvol oorgeskakel",
   "changeNodeSwitchTitle": "Skakelknooppunt",
   "changeNodeSwitchConfirm": "Wil jy met die gekose nodus oorskakel?",
-  "commonOk": "Goed",
+  "commonOk": "Reg",
   "commonCancel": "Kanselleer",
   "addExitNodeTitle": "Voeg uitgangsknooppunt by",
   "addExitNodeExitNode": "Uitgangsknoop",

@@ -98,7 +98,7 @@ class AppLocalizationsAf extends AppLocalizations {
       'Wil jy met die gekose nodus oorskakel?';
 
   @override
-  String get commonOk => 'Goed';
+  String get commonOk => 'Reg';
 
   @override
   String get commonCancel => 'Kanselleer';
@@ -123,7 +123,7 @@ class AppLocalizationsAf extends AppLocalizations {
   String get addExitNodeInvalidDns => 'Voer asseblief \'n geldige DNS in';
 
   @override
-  String get analyticsTitle => 'Analise';
+  String get analyticsTitle => 'Ontledings';
 
   @override
   String get analyticsIpAddress => 'IP-adres';
@@ -150,7 +150,7 @@ class AppLocalizationsAf extends AppLocalizations {
   String get analyticsLogs => 'Logboeke';
 
   @override
-  String get analyticsClear => 'Duidelik';
+  String get analyticsClear => 'Vee uit';
 
   @override
   String get analyticsCopy => 'Kopieer';

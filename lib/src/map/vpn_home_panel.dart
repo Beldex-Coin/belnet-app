@@ -859,12 +859,19 @@ class _ConnectingButton extends StatelessWidget {
         color: style.dark ? const Color(0xffEBEBEB) : const Color(0xff222222),
       );
 
-  /// How far (in canvas units) the shield moves so that shield and label
-  /// stay centred together, as in English. A label shorter than the
-  /// English one (接続中, 连接中, 연결 중, …) moves the shield right; a
-  /// longer one keeps the shield where the design has it, and runs on
-  /// towards the right border (shrinking if it still doesn't fit).
-  double _shieldShift(BuildContext context, String text, double width) {
+  /// Smallest gap (canvas units) kept between the button border and the
+  /// shield on the left, or the label on the right.
+  static const double _sideMargin = 22;
+
+  /// How wide the label is drawn (canvas units). Shield and label are
+  /// then centred together in the button, as in English, by moving the
+  /// shield by ([_englishLabelWidth] - this) / 2:
+  /// - shorter than CONNECTING (接続中, 连接中, 연결 중, …): the shield moves
+  ///   right;
+  /// - longer (YHTEYDEN MUODOSTAMINEN, ĐANG KẾT NỐI, …): the shield moves
+  ///   left, down to [_sideMargin] from the border; a label that still
+  ///   doesn't fit with that margin on both sides shrinks.
+  double _labelWidth(BuildContext context, String text, double width) {
     final painter = TextPainter(
       text: TextSpan(text: text, style: _textStyle(context)),
       maxLines: 1,
@@ -872,8 +879,8 @@ class _ConnectingButton extends StatelessWidget {
     )..layout();
     final textWidth = painter.width * _canvasWidth / width;
     painter.dispose();
-    if (textWidth >= _englishLabelWidth) return 0;
-    return (_englishLabelWidth - textWidth) / 2;
+    const maxLabel = _canvasWidth - 2 * _sideMargin - _shieldToLabel;
+    return textWidth < maxLabel ? textWidth : maxLabel;
   }
 
   @override
@@ -884,9 +891,10 @@ class _ConnectingButton extends StatelessWidget {
       height: 51,
       child: LayoutBuilder(builder: (context, box) {
         final width = box.maxWidth;
-        final shift = _shieldShift(context, text, width);
-        final labelLeft =
-            (_shieldLeft + shift + _shieldToLabel) * width / _canvasWidth;
+        final labelWidth = _labelWidth(context, text, width);
+        final shift = (_englishLabelWidth - labelWidth) / 2;
+        final scale = width / _canvasWidth;
+        final labelLeft = (_shieldLeft + shift + _shieldToLabel) * scale;
         return Stack(
           fit: StackFit.expand,
           children: [
@@ -898,7 +906,7 @@ class _ConnectingButton extends StatelessWidget {
               repeat: true,
               frameRate: FrameRate.max,
               // Both shield layers move together with the label.
-              delegates: shift == 0
+              delegates: shift.abs() < 0.5
                   ? null
                   : LottieDelegates(values: [
                       ValueDelegate.transformPosition(
@@ -911,7 +919,8 @@ class _ConnectingButton extends StatelessWidget {
             ),
             Positioned(
               left: labelLeft,
-              right: 14,
+              // +1 so rounding never makes a label that fits shrink.
+              width: labelWidth * scale + 1,
               top: 0,
               bottom: 0,
               child: Align(

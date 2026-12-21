@@ -373,8 +373,11 @@ checkRunning();
                             Row(
                               //mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Flexible(child: Text(context.l10n.analyticsLogs,maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: 'Poppins',fontSize: 14,fontWeight: FontWeight.w600),)),
-                                Spacer(),
+                                // Expanded, not Flexible + Spacer: those two split the
+                                // free space, which pushed the buttons towards the middle.
+                                // The title takes all of it, so Clear and Copy always sit
+                                // at the right whatever the language.
+                                Expanded(child: Text(context.l10n.analyticsLogs,maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: 'Poppins',fontSize: 14,fontWeight: FontWeight.w600),)),
                                 Row(
                                   children: [
                                   //   Container(

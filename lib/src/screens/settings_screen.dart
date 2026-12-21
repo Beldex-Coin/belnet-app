@@ -60,7 +60,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           resizeToAvoidBottomInset: false,
           appBar: AppBar(
             backgroundColor: Colors.transparent,
-            title: Text( t.settingsTitle, style: TextStyle(fontFamily: 'Poppins',fontSize: 18,fontWeight: FontWeight.w600),),
+            title: Text( t.settingsTitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Poppins',fontSize: 18,fontWeight: FontWeight.w600),),
                 centerTitle: true,
             leading: Padding(
               padding: const EdgeInsets.only(left:  8.0),
@@ -214,7 +214,7 @@ class _GeneralSettingsViewState extends State<GeneralSettingsView> {
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10.0),
-                child: Text(t.settingsGeneral,style: TextStyle(
+                child: Text(t.settingsGeneral,maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(
                   fontFamily: 'Poppins',fontSize: 15,color:appModel.darkTheme ? Color(0xffA1A1AF): Color(0xff4D4D4D),fontWeight: FontWeight.w400
                 ),),
               ),
@@ -404,7 +404,7 @@ class _GeneralSettingsViewState extends State<GeneralSettingsView> {
            
            Padding(
              padding: const EdgeInsets.symmetric(vertical: 10.0),
-             child: Text(t.settingsPrivacyProtection,style: TextStyle(
+             child: Text(t.settingsPrivacyProtection,maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(
                   fontFamily: 'Poppins',fontSize: 15,color:appModel.darkTheme ? Color(0xffA1A1AF): Color(0xff4D4D4D),fontWeight: FontWeight.w400
                 ),),
            ),
@@ -424,7 +424,7 @@ class _GeneralSettingsViewState extends State<GeneralSettingsView> {
 
            Padding(
              padding: const EdgeInsets.symmetric(vertical: 10.0),
-             child: Text(t.settingsAboutApp,style: TextStyle(
+             child: Text(t.settingsAboutApp,maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(
                   fontFamily: 'Poppins',fontSize: 15,color:appModel.darkTheme ? Color(0xffA1A1AF): Color(0xff4D4D4D),fontWeight: FontWeight.w400
                 ),),
            ),

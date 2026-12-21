@@ -19,7 +19,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get welcomeNext => 'Seterusnya';
 
   @override
-  String get homeConnect => 'Sambungkan';
+  String get homeConnect => 'Sambung';
 
   @override
   String get homeAddExitNode => 'Tambah nod keluar';
@@ -58,7 +58,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get homeVpnExitServer => 'Pelayan keluar VPN';
 
   @override
-  String get homeConnectButton => 'SAMBUNGAN';
+  String get homeConnectButton => 'SAMBUNG';
 
   @override
   String get homeConnectingButton => 'MENYAMBUNG';

@@ -58,7 +58,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeVpnExitServer => 'VPN-сервер выхода';
 
   @override
-  String get homeConnectButton => 'СОЕДИНЯТЬ';
+  String get homeConnectButton => 'ПОДКЛЮЧИТЬ';
 
   @override
   String get homeConnectingButton => 'ПОДКЛЮЧЕНИЕ';
@@ -151,7 +151,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get analyticsLogs => 'Журналы';
 
   @override
-  String get analyticsClear => 'Прозрачный';
+  String get analyticsClear => 'Очистить';
 
   @override
   String get analyticsCopy => 'Копия';
@@ -169,13 +169,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsDarkTheme => 'Темная тема';
 
   @override
-  String get settingsSplitTunneling => 'Разделение тоннелей';
+  String get settingsSplitTunneling => 'Раздельное туннелирование';
 
   @override
-  String get settingsOn => 'На';
+  String get settingsOn => 'Вкл.';
 
   @override
-  String get settingsOff => 'Выключенный';
+  String get settingsOff => 'Выкл.';
 
   @override
   String get splitTunnelingSearchApps => 'Поиск приложений';
@@ -436,7 +436,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get settingsHops => 'Переходы';
+  String get settingsHops => 'Хопы';
 
   @override
   String get settingsHopsLiveSeePaths =>
@@ -467,7 +467,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get hopsLive => 'Онлайн';
 
   @override
-  String get hopsSeePaths => 'Ваши маршруты через мастерноды';
+  String get hopsSeePaths => 'Посмотрите свои маршруты через мастерноды';
 
   @override
   String get hopsPathsBeingBuilt => 'Маршруты создаются';
@@ -517,13 +517,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get hopsReady => 'Готово';
 
   @override
-  String get hopsHopsEach => 'Переходов в каждом';
+  String get hopsHopsEach => 'Переходов в каждом маршруте';
 
   @override
   String get hopsActive => 'Активный';
 
   @override
-  String get hopsStandby => 'Резерв';
+  String get hopsStandby => 'Режим ожидания';
 
   @override
   String get hopsBuilding => 'Создаётся';
@@ -549,12 +549,122 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get hopsExitNodeSubtitle =>
-      'Выходной узел · здесь трафик выходит в интернет';
+      'Выходной узел · здесь трафик достигает интернета';
 
   @override
   String get hopsBelnetNetwork => 'Сеть BelNet';
 
   @override
   String get hopsPathEndSubtitle =>
-      'Конец маршрута · для связи с выходом и сервисами';
+      'Конец маршрута · используется для доступа к выходу и сервисам';
+
+  @override
+  String get adBlockerTurnOnToDownload =>
+      'Включите блокировщик рекламы, чтобы загрузить списки фильтров.';
+
+  @override
+  String get adBlockerStatBlocked => 'Заблокировано рекламы\nи трекеров';
+
+  @override
+  String get adBlockerStatDomains => 'Доменов в\nсписках фильтров';
+
+  @override
+  String get adBlockerStatDataSaved => 'Сэкономлено данных\nза сеанс';
+
+  @override
+  String get adBlockerFilterLists => 'Списки фильтров';
+
+  @override
+  String adBlockerFilterListsCount(int count) {
+    return 'Списки фильтров ($count)';
+  }
+
+  @override
+  String get adBlockerCheckForUpdates => 'Проверить обновления';
+
+  @override
+  String get adBlockerListsInfo =>
+      'Списки загружаются один раз и автоматически обновляются каждые 24 часа.';
+
+  @override
+  String get adBlockerBasicListFailed =>
+      'Не удалось загрузить списки фильтров · используется базовый список · нажмите ⟳, чтобы повторить';
+
+  @override
+  String get adBlockerBasicListWaiting =>
+      'Используется базовый список, пока не загрузятся списки фильтров';
+
+  @override
+  String get adBlockerActiveProtecting =>
+      'Активен · защищает подключённые приложения';
+
+  @override
+  String get adBlockerReconnectToApply => 'Переподключите BelNet для активации';
+
+  @override
+  String get adBlockerOnWhenConnected =>
+      'Вкл. · защищает приложения, когда BelNet подключён';
+
+  @override
+  String get adBlockerSourceDownloading => 'Загрузка…';
+
+  @override
+  String adBlockerSourceDownloadingPercent(int percent) {
+    return 'Загрузка… $percent%';
+  }
+
+  @override
+  String get adBlockerSourceWaiting => 'Ожидание';
+
+  @override
+  String adBlockerSourceDomains(String count) {
+    return 'Доменов: $count';
+  }
+
+  @override
+  String adBlockerSourceUpdated(String ago) {
+    return 'обновлено $ago';
+  }
+
+  @override
+  String get adBlockerSourceLastUpdateFailed =>
+      'последнее обновление не удалось';
+
+  @override
+  String get adBlockerSourceFailed => 'Ошибка загрузки · будет повтор';
+
+  @override
+  String get adBlockerSourceNotDownloaded => 'Ещё не загружено';
+
+  @override
+  String get timeJustNow => 'только что';
+
+  @override
+  String timeMinutesAgo(int n) {
+    return '$n мин назад';
+  }
+
+  @override
+  String timeHoursAgo(int n) {
+    return '$n ч назад';
+  }
+
+  @override
+  String timeDaysAgo(int n) {
+    return '$n дн. назад';
+  }
+
+  @override
+  String get homeProtection => 'ЗАЩИТА';
+
+  @override
+  String protectionDisconnectFirst(String feature) {
+    return 'Пожалуйста, отключите BelNet, чтобы включить или выключить «$feature».';
+  }
+
+  @override
+  String get commonRetry => 'Повторить';
+
+  @override
+  String get exitNodeLoadFailed => 'Не удалось загрузить выходные узлы';
 }

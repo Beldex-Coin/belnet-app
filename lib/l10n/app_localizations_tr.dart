@@ -58,10 +58,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get homeVpnExitServer => 'VPN çıkış sunucusu';
 
   @override
-  String get homeConnectButton => 'BAĞLAMAK';
+  String get homeConnectButton => 'BAĞLAN';
 
   @override
-  String get homeConnectingButton => 'BAĞLANTI';
+  String get homeConnectingButton => 'BAĞLANIYOR';
 
   @override
   String get homeDisconnectButton => 'BAĞLANTIYI KESİN';
@@ -431,7 +431,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get settingsHops => 'Atlamalar';
+  String get settingsHops => 'Atlama';
 
   @override
   String get settingsHopsLiveSeePaths => 'Canlı · masternode yollarınızı görün';
@@ -509,7 +509,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get hopsReady => 'Hazır';
 
   @override
-  String get hopsHopsEach => 'Yol başına atlama';
+  String get hopsHopsEach => 'Atlama Sayısı';
 
   @override
   String get hopsActive => 'Aktif';
@@ -549,4 +549,113 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get hopsPathEndSubtitle =>
       'Yol sonu · çıkışa ve hizmetlere ulaşmak için kullanılır';
+
+  @override
+  String get adBlockerTurnOnToDownload =>
+      'Filtre listelerini indirmek için Reklam Engelleyici\'yi açın.';
+
+  @override
+  String get adBlockerStatBlocked => 'Engellenen reklam\nve izleyiciler';
+
+  @override
+  String get adBlockerStatDomains => 'Filtre listelerindeki\nalan adları';
+
+  @override
+  String get adBlockerStatDataSaved => 'Bu oturumda\ntasarruf edilen veri';
+
+  @override
+  String get adBlockerFilterLists => 'Filtre listeleri';
+
+  @override
+  String adBlockerFilterListsCount(int count) {
+    return 'Filtre listeleri ($count)';
+  }
+
+  @override
+  String get adBlockerCheckForUpdates => 'Güncellemeleri denetle';
+
+  @override
+  String get adBlockerListsInfo =>
+      'Listeler bir kez indirilir ve her 24 saatte bir otomatik olarak güncellenir.';
+
+  @override
+  String get adBlockerBasicListFailed =>
+      'Filtre listeleri indirilemedi · temel liste kullanılıyor · yeniden denemek için ⟳ simgesine dokunun';
+
+  @override
+  String get adBlockerBasicListWaiting =>
+      'Filtre listeleri inene kadar temel liste kullanılıyor';
+
+  @override
+  String get adBlockerActiveProtecting => 'Etkin · bağlı uygulamalar korunuyor';
+
+  @override
+  String get adBlockerReconnectToApply =>
+      'Etkinleştirmek için BelNet\'e yeniden bağlanın';
+
+  @override
+  String get adBlockerOnWhenConnected =>
+      'Açık · BelNet bağlıyken uygulamaları korur';
+
+  @override
+  String get adBlockerSourceDownloading => 'İndiriliyor…';
+
+  @override
+  String adBlockerSourceDownloadingPercent(int percent) {
+    return 'İndiriliyor… %$percent';
+  }
+
+  @override
+  String get adBlockerSourceWaiting => 'Bekliyor';
+
+  @override
+  String adBlockerSourceDomains(String count) {
+    return '$count alan adı';
+  }
+
+  @override
+  String adBlockerSourceUpdated(String ago) {
+    return '$ago güncellendi';
+  }
+
+  @override
+  String get adBlockerSourceLastUpdateFailed => 'son güncelleme başarısız';
+
+  @override
+  String get adBlockerSourceFailed => 'İndirme başarısız · yeniden denenecek';
+
+  @override
+  String get adBlockerSourceNotDownloaded => 'Henüz indirilmedi';
+
+  @override
+  String get timeJustNow => 'az önce';
+
+  @override
+  String timeMinutesAgo(int n) {
+    return '$n dk önce';
+  }
+
+  @override
+  String timeHoursAgo(int n) {
+    return '$n sa önce';
+  }
+
+  @override
+  String timeDaysAgo(int n) {
+    return '$n gün önce';
+  }
+
+  @override
+  String get homeProtection => 'KORUMA';
+
+  @override
+  String protectionDisconnectFirst(String feature) {
+    return '$feature özelliğini açmak veya kapatmak için lütfen BelNet bağlantısını kesin.';
+  }
+
+  @override
+  String get commonRetry => 'Tekrar dene';
+
+  @override
+  String get exitNodeLoadFailed => 'Çıkış düğümleri yüklenemedi';
 }

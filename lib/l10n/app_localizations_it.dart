@@ -28,10 +28,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get homeStatus => 'Stato';
 
   @override
-  String get homeConnecting => 'Collegamento';
+  String get homeConnecting => 'Connessione in corso';
 
   @override
-  String get homeConnected => 'Collegato';
+  String get homeConnected => 'Connesso';
 
   @override
   String get homeDisconnected => 'Disconnesso';
@@ -61,13 +61,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get homeConnectButton => 'COLLEGARE';
 
   @override
-  String get homeConnectingButton => 'CONNESSIONE';
+  String get homeConnectingButton => 'CONNESSIONE IN CORSO';
 
   @override
-  String get homeDisconnectButton => 'SCOLLEGARE';
+  String get homeDisconnectButton => 'DISCONNESSO';
 
   @override
-  String get homeDisconnectingButton => 'SCOLLEGAMENTO';
+  String get homeDisconnectingButton => 'DISCONNESSIONE IN CORSO';
 
   @override
   String get homeSession => 'SESSIONE';

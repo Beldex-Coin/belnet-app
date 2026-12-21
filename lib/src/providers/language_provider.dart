@@ -1,8 +1,10 @@
 import 'dart:ui' show Locale, PlatformDispatcher;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show WidgetsBinding, WidgetsBindingObserver;
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:belnet_mobile/src/utils/language_names.dart';
 
 /// One language offered in Settings → Language.
 @immutable
@@ -21,7 +23,8 @@ class AppLanguage {
   String get languageCode => code.split('-').first;
 }
 
-/// Languages offered in the app, in the order shown.
+/// Languages offered in the app, in the order shown: English and the 20
+/// languages with translations (lib/l10n/app_*.arb) in this release.
 const List<AppLanguage> kAppLanguages = [
   AppLanguage('en', 'English', 'English'),
   AppLanguage('es', 'Español', 'Spanish'),
@@ -44,33 +47,6 @@ const List<AppLanguage> kAppLanguages = [
   AppLanguage('ms', 'Bahasa Melayu', 'Malay'),
   AppLanguage('th', 'ไทย', 'Thai'),
   AppLanguage('af', 'Afrikaans', 'Afrikaans'),
-  AppLanguage('sw', 'Kiswahili', 'Swahili'),
-  AppLanguage('pl', 'Polski', 'Polish'),
-  AppLanguage('ro', 'Română', 'Romanian'),
-  AppLanguage('uk', 'Українська', 'Ukrainian'),
-  AppLanguage('sv', 'Svenska', 'Swedish'),
-  AppLanguage('sl', 'Slovenščina', 'Slovenian'),
-  AppLanguage('nb', 'Norsk', 'Norwegian'),
-  AppLanguage('lt', 'Lietuvių', 'Lithuanian'),
-  AppLanguage('el', 'Ελληνικά', 'Greek'),
-  AppLanguage('et', 'Eesti', 'Estonian'),
-  AppLanguage('cs', 'Čeština', 'Czech'),
-  AppLanguage('hu', 'Magyar', 'Hungarian'),
-  AppLanguage('he', 'עברית', 'Hebrew'),
-  AppLanguage('bg', 'Български', 'Bulgarian'),
-  AppLanguage('lv', 'Latviešu', 'Latvian'),
-  AppLanguage('hr', 'Hrvatski', 'Croatian'),
-  AppLanguage('is', 'Íslenska', 'Icelandic'),
-  AppLanguage('eu', 'Euskara', 'Basque'),
-  AppLanguage('ca', 'Català', 'Catalan'),
-  AppLanguage('sk', 'Slovenčina', 'Slovak'),
-  AppLanguage('cy', 'Cymraeg', 'Welsh'),
-  AppLanguage('zh-Hant', '中文（繁體）', 'Chinese (Traditional)'),
-  AppLanguage('zh-HK', '中文（香港）', 'Chinese (Hong Kong)'),
-  AppLanguage('pt-PT', 'Português (Portugal)', 'Portuguese (Portugal)'),
-  AppLanguage('sr', 'Српски', 'Serbian'),
-  AppLanguage('hi', 'हिन्दी', 'Hindi'),
-  AppLanguage('am', 'አማርኛ', 'Amharic'),
 ];
 
 /// The app language chosen in Settings → Language (saved on the device).
@@ -78,9 +54,56 @@ const List<AppLanguage> kAppLanguages = [
 /// Either "use device language" or one of [kAppLanguages]. The app's texts
 /// are not translated yet; once translations exist, [effective] is the
 /// language to load them for.
-class LanguageProvider extends ChangeNotifier {
+class LanguageProvider extends ChangeNotifier with WidgetsBindingObserver {
   LanguageProvider() {
-    _load();
+    // Saved choice read in main() before runApp (preload), so the very
+    // first frame already has the right language and GetX starts with it.
+    if (_preloaded != null) {
+      _apply(_preloaded!);
+    } else {
+      _load();
+    }
+    WidgetsBinding.instance.addObserver(this);
+    // GetMaterialApp copies the locale once (Get.locale); make sure it
+    // holds the chosen one after the first frame too.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _applyLocale());
+  }
+
+  static String? _preloaded;
+
+  /// Reads the saved language before runApp (call after
+  /// WidgetsFlutterBinding.ensureInitialized()).
+  static Future<void> preload() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      _preloaded = prefs.getString(_prefKey) ?? _deviceValue;
+    } catch (_) {}
+  }
+
+  void _apply(String v) {
+    if (v == _deviceValue) {
+      _useDevice = true;
+    } else if (kAppLanguages.any((l) => l.code == v)) {
+      _code = v;
+      _useDevice = false;
+    }
+  }
+
+  /// The phone's language was changed in Android settings while the app
+  /// was running. With "Use device language" on, follow it; with a
+  /// language picked in the list, keep that one (GetX would otherwise
+  /// switch to the new system language).
+  @override
+  void didChangeLocales(List<Locale>? locales) {
+    notifyListeners();
+    _applyLocale();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _applyLocale());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
   static const String _prefKey = 'app_language';
@@ -139,44 +162,41 @@ class LanguageProvider extends ChangeNotifier {
     if (l.languageCode == 'pt') {
       return kAppLanguages.firstWhere((x) => x.code == 'pt-BR');
     }
-    if (l.languageCode == 'no' || l.languageCode == 'nn') {
-      return kAppLanguages.firstWhere((x) => x.code == 'nb');
-    }
     if (l.languageCode == 'tl') {
       return kAppLanguages.firstWhere((x) => x.code == 'fil');
     }
     return kAppLanguages.first;
   }
 
-  /// The phone's language as shown under "Use device language",
-  /// e.g. "English (India)".
-  static String get deviceLanguageLabel {
+  /// [l]'s name in the app language [ui] (e.g. "Anglais" for English
+  /// when the app is in French), from CLDR; English name otherwise.
+  static String nameIn(AppLanguage l, String ui) =>
+      languageNameIn(ui, l.code) ?? l.englishName;
+
+  /// The phone's language as shown under "Use device language", in the
+  /// app language [ui], without the phone's region: a phone set to
+  /// Italian with the region India shows "Italian", not "Italian (India)".
+  /// When the app has that language, its name is the one in the list
+  /// ("Portuguese (Brazil)", "Chinese (Simplified)").
+  static String deviceLanguageLabelIn(String ui) {
     final l = PlatformDispatcher.instance.locale;
-    final lang = kAppLanguages
-        .where((x) => x.languageCode == l.languageCode)
-        .map((x) => x.englishName.split(' (').first)
-        .firstOrNull;
-    final name = lang ?? l.languageCode;
-    final country = _countryNames[l.countryCode] ?? l.countryCode;
-    return country == null || country.isEmpty ? name : '$name ($country)';
+    final mapped = deviceLanguage;
+    final offered = mapped.languageCode == l.languageCode ||
+        (l.languageCode == 'tl' && mapped.code == 'fil');
+    if (offered) return nameIn(mapped, ui);
+    return baseLanguageNameIn(ui, l.languageCode) ?? l.languageCode;
   }
 
   Future<void> _load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final v = prefs.getString(_prefKey);
-      if (v == null || v == _deviceValue) {
-        // Fresh install, or "Use device language" left on.
-        _useDevice = true;
-      } else if (kAppLanguages.any((l) => l.code == v)) {
-        // A language picked in the list: keep using it on every launch.
-        // (Before, _useDevice stayed at its default true here, so the app
-        // went back to the phone's language after a restart.)
-        _code = v;
-        _useDevice = false;
-      }
+      // Fresh install (nothing saved) or "Use device language" left on ->
+      // device; a language picked in the list -> that language, on every
+      // launch.
+      _apply(prefs.getString(_prefKey) ?? _deviceValue);
       notifyListeners();
       _applyLocale();
+      WidgetsBinding.instance.addPostFrameCallback((_) => _applyLocale());
     } catch (_) {}
   }
 
@@ -184,9 +204,17 @@ class LanguageProvider extends ChangeNotifier {
   /// not pick up a new `locale:` value on rebuild, so the screens stayed in
   /// the old language. Tell GetX directly; it rebuilds the app.
   void _applyLocale() {
+    final wanted = locale;
     try {
-      Get.updateLocale(locale);
-    } catch (_) {}
+      if (Get.locale != wanted) Get.updateLocale(wanted);
+    } catch (_) {
+      // GetX not ready yet (before the first frame): try once it is.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        try {
+          if (Get.locale != locale) Get.updateLocale(locale);
+        } catch (_) {}
+      });
+    }
   }
 
   Future<void> _save() async {
@@ -217,72 +245,3 @@ class LanguageProvider extends ChangeNotifier {
     _save();
   }
 }
-
-const Map<String, String> _countryNames = {
-  'IN': 'India',
-  'US': 'United States',
-  'GB': 'United Kingdom',
-  'AU': 'Australia',
-  'CA': 'Canada',
-  'NZ': 'New Zealand',
-  'IE': 'Ireland',
-  'SG': 'Singapore',
-  'ZA': 'South Africa',
-  'PH': 'Philippines',
-  'NG': 'Nigeria',
-  'KE': 'Kenya',
-  'PK': 'Pakistan',
-  'BD': 'Bangladesh',
-  'LK': 'Sri Lanka',
-  'MY': 'Malaysia',
-  'ID': 'Indonesia',
-  'TH': 'Thailand',
-  'VN': 'Vietnam',
-  'JP': 'Japan',
-  'KR': 'South Korea',
-  'CN': 'China',
-  'TW': 'Taiwan',
-  'HK': 'Hong Kong',
-  'ES': 'Spain',
-  'MX': 'Mexico',
-  'AR': 'Argentina',
-  'CO': 'Colombia',
-  'CL': 'Chile',
-  'PE': 'Peru',
-  'BR': 'Brazil',
-  'PT': 'Portugal',
-  'FR': 'France',
-  'BE': 'Belgium',
-  'CH': 'Switzerland',
-  'DE': 'Germany',
-  'AT': 'Austria',
-  'IT': 'Italy',
-  'NL': 'Netherlands',
-  'DK': 'Denmark',
-  'SE': 'Sweden',
-  'NO': 'Norway',
-  'FI': 'Finland',
-  'IS': 'Iceland',
-  'PL': 'Poland',
-  'CZ': 'Czechia',
-  'SK': 'Slovakia',
-  'HU': 'Hungary',
-  'RO': 'Romania',
-  'BG': 'Bulgaria',
-  'GR': 'Greece',
-  'TR': 'Türkiye',
-  'RU': 'Russia',
-  'UA': 'Ukraine',
-  'RS': 'Serbia',
-  'HR': 'Croatia',
-  'SI': 'Slovenia',
-  'LT': 'Lithuania',
-  'LV': 'Latvia',
-  'EE': 'Estonia',
-  'IL': 'Israel',
-  'SA': 'Saudi Arabia',
-  'AE': 'United Arab Emirates',
-  'EG': 'Egypt',
-  'ET': 'Ethiopia',
-  'TZ': 'Tanzania',
-};

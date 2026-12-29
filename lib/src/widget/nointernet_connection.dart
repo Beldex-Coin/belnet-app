@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../map/shared_globe.dart';
 import '../map/vpn_home_style.dart';
 import '../model/theme_set_provider.dart';
+import 'package:belnet_mobile/src/utils/l10n.dart';
 
 class NoInternetConnection extends StatelessWidget {
   const NoInternetConnection({Key? key}) : super(key: key);
@@ -52,7 +53,8 @@ class NoInternetConnection extends StatelessWidget {
                     ),
                     child: Center(
                       child: Text(
-                        'No internet connection',
+                        context.l10n.errorNoInternetTitle,
+                        textAlign: TextAlign.center,
                         style: TextStyle(
                             color: appModel.darkTheme
                                 ? Color(0xffEBEBEB)
@@ -72,7 +74,7 @@ class NoInternetConnection extends StatelessWidget {
                           top: 5.0),
                       child: Center(
                           child: Text(
-                              'You are not connected to the internet. Make sure WiFi/Mobile data is on.',
+                              context.l10n.errorNoInternetMessage,
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                   color: appModel.darkTheme
@@ -112,15 +114,19 @@ class NoInternetConnection extends StatelessWidget {
                             children: [
                               Icon(Icons.wifi,size:22 ,color: Color(0xff00DC00),),
                               SizedBox(width: 8,),
-                              Text(
-                                'Retry',
-                                style: TextStyle(
-                                  color:appModel.darkTheme ? Color(0xffEBEBEB) : Color(0xff222222),
-                                  fontFamily: 'Poppins',
-                                  fontWeight: FontWeight.w600,
-                                  fontSize:22
-                                      //MediaQuery.of(context).size.height * 0.07 / 3,
-                                  // fontWeight: FontWeight.w900
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    context.l10n.commonRetry,
+                                    maxLines: 1,
+                                    style: TextStyle(
+                                      color:appModel.darkTheme ? Color(0xffEBEBEB) : Color(0xff222222),
+                                      fontFamily: 'Poppins',
+                                      fontWeight: FontWeight.w600,
+                                      fontSize:22
+                                    ),
+                                  ),
                                 ),
                               ),
                             ],
@@ -166,14 +172,20 @@ class NoInternetConnection extends StatelessWidget {
                             children: [
                               Icon(Icons.wifi,color: Color(0xff00B400),),
                               SizedBox(width: 8,),
-                              Text(
-                                'Retry',
-                                style: TextStyle(
-                                  color:Color(0xff222222),
-                                  fontFamily: 'Poppins',
-                                  fontSize:
-                                      MediaQuery.of(context).size.height * 0.07 / 3,
-                                   fontWeight: FontWeight.w700
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    context.l10n.commonRetry,
+                                    maxLines: 1,
+                                    style: TextStyle(
+                                      color:Color(0xff222222),
+                                      fontFamily: 'Poppins',
+                                      fontSize:
+                                          MediaQuery.of(context).size.height * 0.07 / 3,
+                                       fontWeight: FontWeight.w700
+                                    ),
+                                  ),
                                 ),
                               ),
                             ],

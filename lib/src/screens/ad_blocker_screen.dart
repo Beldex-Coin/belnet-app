@@ -12,6 +12,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:flutter_switch/flutter_switch.dart';
 import 'package:glass_kit/glass_kit.dart';
 import 'package:provider/provider.dart';
+import 'package:belnet_mobile/src/utils/l10n.dart';
 
 /// Shared colours of the Ad Blocker UI.
 class AdBlockerColors {
@@ -77,8 +78,7 @@ class _FlatProgressBar extends StatelessWidget {
 class AdBlockerScreen extends StatefulWidget {
   const AdBlockerScreen({super.key});
 
-  static const String description =
-      'Block ads and known tracking domains across apps connected through BelNet.';
+  static String get description => appL10n.adBlockerDescription;
 
   /// Rough average size of the ad / tracker request a blocked lookup
   /// prevents, used for the "Data saved" estimate. Not a measurement.
@@ -96,8 +96,7 @@ class _AdBlockerScreenState extends State<AdBlockerScreen> {
   /// the native side reports the download (or that nothing needed it).
   DateTime? _refreshTappedAt;
 
-  static const String _lockedMessage =
-      'Please disconnect BelNet to turn the Ad Blocker on or off.';
+  static String get _lockedMessage => appL10n.adBlockerDisconnectFirst;
 
   /// Only changeable while BelNet is fully disconnected.
   static bool _isLocked(LoaderVideoProvider loader) =>
@@ -141,21 +140,20 @@ class _AdBlockerScreenState extends State<AdBlockerScreen> {
     if (!allowAdBlockerChange(context, value)) return;
     final ok = await adBlocker.setEnabled(value);
     if (!ok) {
-      showMessage('Could not change the Ad Blocker setting. Please try again.');
+      showMessage(appL10n.adBlockerChangeFailed);
       return;
     }
     // Turning it on starts downloading missing lists: follow the progress.
     if (value) _schedulePoll(fast: true);
     final s = adBlocker.status;
     if (value && s != null && s.privateDnsBypass) {
-      showMessage(
-          'Android Private DNS is set to a provider: turn it off in Android settings for ad blocking to work.');
+      showMessage(appL10n.toastPrivateDnsProvider);
     }
   }
 
   void _onRefresh(AdBlockerProvider p) {
     if (!p.enabled) {
-      showMessage('Turn on the Ad Blocker to download its filter lists.');
+      showMessage(appL10n.adBlockerTurnOnToDownload);
       return;
     }
     if (p.status?.updating == true) return;
@@ -203,9 +201,9 @@ class _AdBlockerScreenState extends State<AdBlockerScreen> {
               SvgPicture.asset('assets/images/light_theme/Ad Blocker.svg',
                   color: dark ? Colors.white : null),
               const SizedBox(width: 10),
-              const Expanded(
-                child: Text('Ad Blocker',
-                    style: TextStyle(fontFamily: 'Poppins', fontSize: 14)),
+              Expanded(
+                child: Text(context.l10n.settingsAdBlocker,
+                    style: const TextStyle(fontFamily: 'Poppins', fontSize: 14)),
               ),
               FlutterSwitch(
                 width: 45.0,
@@ -278,7 +276,7 @@ class _AdBlockerScreenState extends State<AdBlockerScreen> {
                 Expanded(
                   child: _StatTile(
                     value: _thousands(s.sessionBlocked),
-                    label: 'Ads & trackers\nblocked',
+                    label: context.l10n.adBlockerStatBlocked,
                     valueColor: dark ? AdBlockerColors.green : const Color(0xff00B400),
                     dark: dark,
                   ),
@@ -287,7 +285,7 @@ class _AdBlockerScreenState extends State<AdBlockerScreen> {
                 Expanded(
                   child: _StatTile(
                     value: _thousands(s.domains),
-                    label: 'Domains in\nfilter lists',
+                    label: context.l10n.adBlockerStatDomains,
                     valueColor: textColor,
                     dark: dark,
                   ),
@@ -296,7 +294,7 @@ class _AdBlockerScreenState extends State<AdBlockerScreen> {
                 Expanded(
                   child: _StatTile(
                     value: _dataSaved(s.sessionBlocked),
-                    label: 'Data saved\nthis session',
+                    label: context.l10n.adBlockerStatDataSaved,
                     valueColor: textColor,
                     dark: dark,
                   ),
@@ -329,8 +327,8 @@ class _AdBlockerScreenState extends State<AdBlockerScreen> {
                       Expanded(
                         child: Text(
                           sources.isEmpty
-                              ? 'Filter lists'
-                              : 'Filter lists (${sources.length})',
+                              ? context.l10n.adBlockerFilterLists
+                              : context.l10n.adBlockerFilterListsCount(sources.length),
                           style: const TextStyle(
                               fontFamily: 'Poppins', fontSize: 14),
                         ),
@@ -351,7 +349,7 @@ class _AdBlockerScreenState extends State<AdBlockerScreen> {
                               ),
                             )
                           : IconButton(
-                              tooltip: 'Check for updates',
+                              tooltip: context.l10n.adBlockerCheckForUpdates,
                               onPressed: () => _onRefresh(adBlocker),
                               icon: Icon(Icons.refresh, size: 20, color: textColor),
                             ),
@@ -362,7 +360,7 @@ class _AdBlockerScreenState extends State<AdBlockerScreen> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(14, 0, 14, 4),
                     child: Text(
-                      'Lists download once and update automatically every 24 hours.',
+                      context.l10n.adBlockerListsInfo,
                       style: TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 10,
@@ -422,40 +420,40 @@ class _AdBlockerScreenState extends State<AdBlockerScreen> {
     final muted = AdBlockerColors.muted(dark);
     final warning = AdBlockerColors.warning(dark);
     final green = dark ? AdBlockerColors.green : const Color(0xff00B400);
-    if (!p.enabled) return (text: 'Off', color: muted);
-    if (s == null) return (text: 'On', color: green);
+    if (!p.enabled) return (text: appL10n.settingsOff, color: muted);
+    if (s == null) return (text: appL10n.settingsOn, color: green);
     if (s.updating && s.updateTotal > 0) {
       final n = math.min(s.updateDone + 1, s.updateTotal);
       return (
-        text: 'Downloading filter lists… $n of ${s.updateTotal}',
+        text: '${appL10n.adBlockerDownloadingLists} $n/${s.updateTotal}',
         color: textColor
       );
     }
     if (s.privateDnsBypass) {
       return (
-        text: 'Android Private DNS is on: turn it off in Android settings so ads can be blocked',
+        text: appL10n.adBlockerPrivateDnsOn,
         color: warning
       );
     }
     if (s.usingBuiltinList) {
       return (
         text: s.lastError != null
-            ? "Couldn't download filter lists · using a basic list · tap ⟳ to retry"
-            : 'Using a basic list until the filter lists download',
+            ? appL10n.adBlockerBasicListFailed
+            : appL10n.adBlockerBasicListWaiting,
         color: s.lastError != null ? warning : muted
       );
     }
     if (connected && s.filteringActive) {
       return (
-        text: 'Active · protecting connected apps',
+        text: appL10n.adBlockerActiveProtecting,
         color: green
       );
     }
     if (connected) {
-      return (text: 'Reconnect BelNet to activate', color: warning);
+      return (text: appL10n.adBlockerReconnectToApply, color: warning);
     }
     return (
-      text: 'On · protects apps when BelNet is connected',
+      text: appL10n.adBlockerOnWhenConnected,
       color: muted
     );
   }
@@ -548,27 +546,27 @@ class _SourceTile extends StatelessWidget {
     Widget marker = _dot(muted);
     if (source.downloading) {
       detail = source.percent >= 0
-          ? 'Downloading… ${source.percent}%'
-          : 'Downloading…';
+          ? context.l10n.adBlockerSourceDownloadingPercent(source.percent)
+          : context.l10n.adBlockerSourceDownloading;
       marker = SizedBox(
         width: 8,
         height: 8,
         child: CircularProgressIndicator(strokeWidth: 1.4, color: muted),
       );
     } else if (source.waiting) {
-      detail = 'Waiting';
+      detail = context.l10n.adBlockerSourceWaiting;
     } else if (source.downloaded) {
       final updated = source.updatedAt != null
-          ? ' · updated ${_ago(source.updatedAt!)}'
+          ? ' · ${context.l10n.adBlockerSourceUpdated(_ago(source.updatedAt!))}'
           : '';
-      detail = '${_thousands(source.domains)} domains$updated'
-          '${source.failed ? ' · last update failed' : ''}';
+      detail = '${context.l10n.adBlockerSourceDomains(_thousands(source.domains))}$updated'
+          '${source.failed ? ' · ${context.l10n.adBlockerSourceLastUpdateFailed}' : ''}';
       marker = _dot(source.failed ? warning : (enabled ? green : muted));
     } else if (source.failed) {
-      detail = 'Download failed · will retry';
+      detail = context.l10n.adBlockerSourceFailed;
       marker = _dot(warning);
     } else {
-      detail = 'Not downloaded yet';
+      detail = context.l10n.adBlockerSourceNotDownloaded;
     }
 
     return Padding(
@@ -639,10 +637,11 @@ class _SourceTile extends StatelessWidget {
 
   static String _ago(DateTime t) {
     final d = DateTime.now().difference(t);
-    if (d.inMinutes < 1) return 'just now';
-    if (d.inHours < 1) return '${d.inMinutes} min ago';
-    if (d.inDays < 1) return '${d.inHours} h ago';
-    return '${d.inDays} d ago';
+    final l10n = appL10n;
+    if (d.inMinutes < 1) return l10n.timeJustNow;
+    if (d.inHours < 1) return l10n.timeMinutesAgo(d.inMinutes);
+    if (d.inDays < 1) return l10n.timeHoursAgo(d.inHours);
+    return l10n.timeDaysAgo(d.inDays);
   }
 }
 
@@ -697,22 +696,22 @@ class _AdBlockerSettingsRowState extends State<AdBlockerSettingsRow> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Ad Blocker',
-                      style: TextStyle(fontFamily: 'Poppins', fontSize: 14)),
+                  Text(context.l10n.settingsAdBlocker,
+                      style: const TextStyle(fontFamily: 'Poppins', fontSize: 14)),
                   Text.rich(
                     adBlocker.enabled
                         ? TextSpan(children: [
                             TextSpan(
-                                text: 'On',
+                                text: context.l10n.settingsOn,
                                 style: TextStyle(
                                     color: dark
                                         ? AdBlockerColors.green
                                         : const Color(0xff00B400))),
                             if (blocked > 0)
                               TextSpan(
-                                  text: ' · ${_thousands(blocked)} blocked this session'),
+                                  text: ' · ${context.l10n.settingsBlockedThisSession(_thousands(blocked))}'),
                           ])
-                        : const TextSpan(text: 'Off'),
+                        : TextSpan(text: context.l10n.settingsOff),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: sub,

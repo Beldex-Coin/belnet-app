@@ -30,6 +30,7 @@
 import 'package:belnet_mobile/src/utils/show_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:belnet_mobile/src/utils/l10n.dart';
 
 class ConnectivityProvider with ChangeNotifier {
   bool _isConnected = true;
@@ -52,7 +53,7 @@ class ConnectivityProvider with ChangeNotifier {
  
     // Only show toast when internet is lost
     if (_isConnected && !hasConnection) {
-      showMessage('No Internet. Make sure WiFi/Mobile data is on');
+      showMessage(appL10n.toastNoInternet);
       // Fluttertoast.showToast(
       //   msg: "No Internet",
       //   toastLength: Toast.LENGTH_SHORT,

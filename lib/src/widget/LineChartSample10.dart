@@ -12,6 +12,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../model/theme_set_provider.dart';
+import 'package:belnet_mobile/src/utils/l10n.dart';
 
 late DateTime _now;
 late AppModel appModel;
@@ -333,7 +334,7 @@ class Charts extends StatelessWidget {
                               padding:
                                   const EdgeInsets.only(left: 8.0, right: 8.0),
                               child: Text(
-                                "a minute ago",
+                                context.l10n.analyticsMinuteAgo,
                                 style: TextStyle(
                                     color: appModel.darkTheme
                                         ? Colors.white
@@ -345,7 +346,7 @@ class Charts extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              "now",
+                              context.l10n.analyticsNow,
                               style: TextStyle(
                                   color: appModel.darkTheme
                                       ? Colors.white
@@ -546,7 +547,7 @@ class Charts extends StatelessWidget {
                               padding:
                                   const EdgeInsets.only(left: 8.0, right: 8.0),
                               child: Text(
-                                "a minute ago",
+                                context.l10n.analyticsMinuteAgo,
                                 style: TextStyle(
                                     color: Color(0xff8D8D8D),
                                     fontSize:
@@ -556,7 +557,7 @@ class Charts extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              "now",
+                              context.l10n.analyticsNow,
                               style: TextStyle(
                                   color: Color(0xff8D8D8D),
                                   fontSize: MediaQuery.of(context).size.height *

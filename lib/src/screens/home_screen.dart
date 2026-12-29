@@ -23,6 +23,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:glass_kit/glass_kit.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:belnet_mobile/src/utils/l10n.dart';
 class HomeScreen extends StatefulWidget {
   //final VoidCallback onNavigateToExitNodes;
 final Function(bool) onNavigateToExitNodes;
@@ -159,7 +160,7 @@ void initState() {
     introProvider.setIsCustomNode(false);
     ipProvider.resetCustomValue();
      nodeProvider.selectNode(3,'exit.bdx','France');
-    showMessage('Switching to default Exit Node');
+    showMessage(appL10n.toastSwitchingDefault);
   
 
 
@@ -233,7 +234,7 @@ String capitalizeFirstLetter(String value) {
             padding: const EdgeInsets.only(left: 18),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: Text('1.4.2',
+              child: Text('1.4.3',
                   style: style.body(size: 12, color: style.labelColor)),
             ),
           ),

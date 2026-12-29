@@ -15,6 +15,44 @@ class BootstrapException implements Exception {
   String toString() => 'BootstrapException: $message';
 }
 
+/// One line of the daemon's log.
+class DaemonLogLine {
+  const DaemonLogLine(this.level, this.tag, this.message, this.time);
+
+  factory DaemonLogLine.fromMap(Map m) => DaemonLogLine(
+        '${m['level'] ?? 'I'}',
+        '${m['tag'] ?? ''}',
+        '${m['message'] ?? ''}',
+        _parseTime(m['time']),
+      );
+
+  /// When the line was written (logcat "12-08 17:36:01.234"); now when
+  /// the time can't be read.
+  final DateTime time;
+
+  static DateTime _parseTime(Object? v) {
+    final now = DateTime.now();
+    final m = RegExp(r'^(\d\d)-(\d\d) (\d\d):(\d\d):(\d\d)\.(\d{3})$')
+        .firstMatch('${v ?? ''}');
+    if (m == null) return now;
+    int g(int i) => int.parse(m.group(i)!);
+    var t = DateTime(now.year, g(1), g(2), g(3), g(4), g(5), g(6));
+    // A line from late December read in early January.
+    if (t.isAfter(now.add(const Duration(days: 1)))) {
+      t = DateTime(now.year - 1, g(1), g(2), g(3), g(4), g(5), g(6));
+    }
+    return t;
+  }
+
+  /// Logcat priority letter: V, D, I, W, E or F.
+  final String level;
+  final String tag;
+  final String message;
+
+  bool get isError => level == 'E' || level == 'F';
+  bool get isWarning => level == 'W';
+}
+
 class BelnetLib {
   static const MethodChannel _methodChannel =
       const MethodChannel('belnet_lib_method_channel');
@@ -36,6 +74,21 @@ static const EventChannel disconnectEventChannel = EventChannel('belnet_lib_noti
       _networkChangeStream ??= _networkChangeEventChannel
           .receiveBroadcastStream()
           .map((dynamic _) {});
+
+  static const EventChannel _daemonLogEventChannel =
+      EventChannel('belnet_lib_daemon_log_event_channel');
+
+  static Stream<DaemonLogLine>? _daemonLogStream;
+
+  /// Log lines written by the BelNet daemon (Android logcat of this app,
+  /// daemon tags only). Starts with the last few hundred lines, then
+  /// follows new ones.
+  static Stream<DaemonLogLine> get daemonLogStream =>
+      _daemonLogStream ??= _daemonLogEventChannel
+          .receiveBroadcastStream()
+          .where((dynamic e) => e is Map)
+          .map((dynamic e) => DaemonLogLine.fromMap(e as Map))
+          .asBroadcastStream();
 
   static const EventChannel _statusEventChannel =
       EventChannel('belnet_lib_status_event_channel');

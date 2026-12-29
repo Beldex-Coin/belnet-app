@@ -15,6 +15,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lottie/lottie.dart';
 import 'package:provider/provider.dart';
+import 'package:belnet_mobile/src/utils/l10n.dart';
+import 'package:belnet_mobile/src/widget/english_width_text.dart';
 
 /// Bottom panel of the home screen (V3 design): exit node, connect button,
 /// and - when expanded (tap the arrow or swipe up) - live speeds, session
@@ -137,28 +139,38 @@ class _VpnHomePanelState extends State<VpnHomePanel> {
               ),
             ),
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('EXIT NODE', style: s.label(color: s.textMuted)),
-                const Spacer(),
+                // Flexible: long translations shorten instead of
+                // overflowing the row.
+                Flexible(
+                  child: Text(context.l10n.addExitNodeExitNode.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: s.label(color: s.textMuted)),
+                ),
+                const SizedBox(width: 8),
                 if (connected)
-                  _Chip(
+                  Flexible(child: _Chip(
                     style: s,
-                    label: 'Change Node',
+                    label: context.l10n.changeNodeTitle,
+                    englishLabel: englishL10n.changeNodeTitle,
                     fill: s.changeNodeFill,
                     border: s.changeNodeBorder,
                     textColor: s.changeNodeText,
                     onTap: widget.onChangeNode,
-                  )
+                  ))
                 else
-                  _Chip(
+                  Flexible(child: _Chip(
                     style: s,
-                    label: 'Add Exit Node',
+                    label: context.l10n.homeAddExitNode,
+                    englishLabel: englishL10n.homeAddExitNode,
                     icon: Icons.add,
                     fill: s.chipFill,
                     border: canAdd ? s.chipGreenBorder : s.chipBorder,
                     textColor: canAdd ? s.green : s.chipDisabledText,
                     onTap: canAdd ? widget.onAddExitNode : null,
-                  ),
+                  )),
               ],
             ),
             const SizedBox(height: 8),
@@ -181,7 +193,7 @@ class _VpnHomePanelState extends State<VpnHomePanel> {
                         children: [
                           _StatsRow(style: s, map: map),
                           const SizedBox(height: 18),
-                          Text('PROTECTION', style: s.label(color: s.textMuted)),
+                          Text(context.l10n.homeProtection, style: s.label(color: s.textMuted)),
                           const SizedBox(height: 12),
                           _ProtectionRows(style: s, editable: idle),
                         ],
@@ -208,6 +220,7 @@ class _Chip extends StatelessWidget {
   const _Chip({
     required this.style,
     required this.label,
+    required this.englishLabel,
     required this.fill,
     required this.border,
     required this.textColor,
@@ -217,6 +230,10 @@ class _Chip extends StatelessWidget {
 
   final VpnHomeStyle style;
   final String label;
+
+  /// The English label: the chip keeps its English width in every
+  /// language (longer translations end with "…").
+  final String englishLabel;
   final IconData? icon;
   final Color fill;
   final Color border;
@@ -243,13 +260,16 @@ class _Chip extends StatelessWidget {
                 Icon(icon, size: 12, color: textColor),
                 const SizedBox(width: 5),
               ],
-              Text(
-                label,
-                style: TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: textColor,
+              Flexible(
+                child: EnglishWidthText(
+                  text: label,
+                  english: englishLabel,
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: textColor,
+                  ),
                 ),
               ),
             ],
@@ -279,7 +299,7 @@ class _ExitNodeCard extends StatelessWidget {
     final intro = context.watch<IntroStateProvider>();
 
     final country = intro.isCustomNode
-        ? (ip.customNodeCountry ?? 'Fetching country…')
+        ? (ip.customNodeCountry ?? context.l10n.homeFetchingCountry)
         : (nodes.selectedExitNodeCountry ?? 'France');
     final flagAsset = intro.isCustomNode
         ? countryCodeToFlag[ip.customCountryCode?.toUpperCase()]
@@ -287,9 +307,9 @@ class _ExitNodeCard extends StatelessWidget {
     final node = nodes.selectedExitNodeName ?? 'exit.bdx';
 
     final (String? state, Color stateColor) = switch (phase) {
-      VpnMapPhase.connecting => ('Connecting…', s.textMuted),
-      VpnMapPhase.connected => ('Connected', s.green),
-      VpnMapPhase.disconnecting => ('Disconnecting…', s.textMuted),
+      VpnMapPhase.connecting => ('${context.l10n.homeConnecting}…', s.textMuted),
+      VpnMapPhase.connected => (context.l10n.homeConnected, s.green),
+      VpnMapPhase.disconnecting => (context.l10n.homeDisconnectingEllipsis, s.textMuted),
       _ => (null, s.textMuted),
     };
     final connected = phase == VpnMapPhase.connected;
@@ -415,7 +435,7 @@ class _StatsRow extends StatelessWidget {
                   style: s,
                   icon: Icons.south_rounded,
                   iconColor: s.green,
-                  label: 'DOWNLOAD',
+                  label: context.l10n.homeDownloadLabel,
                   value: down?.$1,
                   unit: down?.$2,
                 ),
@@ -427,7 +447,7 @@ class _StatsRow extends StatelessWidget {
                   style: s,
                   icon: Icons.north_rounded,
                   iconColor: s.textMuted,
-                  label: 'UPLOAD',
+                  label: context.l10n.homeUploadLabel,
                   value: up?.$1,
                   unit: up?.$2,
                 ),
@@ -439,7 +459,7 @@ class _StatsRow extends StatelessWidget {
                   style: s,
                   icon: Icons.schedule_rounded,
                   iconColor: s.textMuted,
-                  label: 'SESSION',
+                  label: context.l10n.homeSession,
                   value: session,
                 ),
               ),
@@ -480,7 +500,12 @@ class _Stat extends StatelessWidget {
           children: [
             Icon(icon, size: 12, color: iconColor),
             const SizedBox(width: 5),
-            Text(label, style: s.label(size: 8.5, color: s.textMuted)),
+            Flexible(
+              child: Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: s.label(size: 8.5, color: s.textMuted)),
+            ),
           ],
         ),
         const SizedBox(height: 6),
@@ -529,11 +554,11 @@ class _ProtectionRows extends StatelessWidget {
         _ProtectionRow(
           style: s,
           icon: 'assets/images/light_theme/Ad Blocker.svg',
-          title: 'Ad Blocker',
+          title: context.l10n.settingsAdBlocker,
           on: ads.enabled,
           detail: ads.enabled && !editable && blocked != null
-              ? '$blocked blocked this session'
-              : 'ads & trackers',
+              ? context.l10n.settingsBlockedThisSession('$blocked')
+              : context.l10n.adBlockerAdsTrackers,
           editable: editable,
           onChanged: (v) {
             if (allowAdBlockerChange(context, v)) ads.setEnabled(v);
@@ -543,9 +568,9 @@ class _ProtectionRows extends StatelessWidget {
         _ProtectionRow(
           style: s,
           icon: 'assets/images/light_theme/Block Malware.svg',
-          title: 'Block Malware',
+          title: context.l10n.settingsBlockMalware,
           on: malware.enabled,
-          detail: 'malicious & phishing sites',
+          detail: context.l10n.blockMalwareSitesLabel,
           editable: editable,
           onChanged: (v) {
             if (allowBlockMalwareChange(context, v)) malware.setEnabled(v);
@@ -592,11 +617,14 @@ class _ProtectionRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(title, style: s.body(size: 13.5)),
+              Text(title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: s.body(size: 13.5)),
               Text.rich(
                 TextSpan(children: [
                   TextSpan(
-                    text: on ? 'On' : 'Off',
+                    text: on ? context.l10n.settingsOn : context.l10n.settingsOff,
                     style: TextStyle(color: on ? s.green : s.textMuted),
                   ),
                   TextSpan(text: ' · $detail'),
@@ -619,7 +647,7 @@ class _ProtectionRow extends StatelessWidget {
             onChanged: editable
                 ? onChanged
                 : (_) => showMessage(
-                    'Please disconnect BelNet to turn $title on or off.'),
+                    context.l10n.protectionDisconnectFirst(title)),
           ),
         ),
       ],
@@ -704,13 +732,13 @@ class _ConnectButton extends StatelessWidget {
     var glow = true;
     switch (phase) {
       case VpnMapPhase.connected:
-        label = 'DISCONNECT';
+        label = context.l10n.homeDisconnectButton;
         fill = s.disconnectFill;
         border = s.disconnectBorder;
         icon = s.disconnectIcon;
         break;
       case VpnMapPhase.connecting:
-        label = 'CONNECTING';
+        label = context.l10n.homeConnectingButton;
         fill = [s.busyFill, s.busyFill];
         border = s.busyBorder;
         icon = s.text;
@@ -723,7 +751,7 @@ class _ConnectButton extends StatelessWidget {
       case VpnMapPhase.failed:
         // Disconnecting shows CONNECT straight away (no "DISCONNECTING"
         // step); it only accepts a tap once the disconnect has finished.
-        label = 'CONNECT';
+        label = context.l10n.homeConnectButton;
         fill = s.connectFill;
         border = s.connectBorder;
         icon = s.connectIcon;
@@ -781,14 +809,21 @@ class _ConnectButton extends StatelessWidget {
                       size: 20, color: icon),
                 ),
               const SizedBox(width: 14),
-              Text(
-                label,
-                style: TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 3.5,
-                  color: s.buttonText,
+              // Long translations shrink to fit the button.
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: connectLabelSpacing(context, 3.5),
+                      color: s.buttonText,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -808,17 +843,58 @@ class _ConnectingButton extends StatelessWidget {
 
   final VpnHomeStyle style;
 
-  /// Lottie canvas (396 x 62) and where the label starts in it: just right
-  /// of the shield, which sits at x 105-127.
+  /// Lottie canvas (396 x 62). The shield sits at x 105-127 and the
+  /// English label runs from x 148 to x 291, so shield and label together
+  /// are centred in the button (centre x 198).
   static const double _canvasWidth = 396;
-  static const double _labelStart = 148;
+  static const double _shieldLeft = 105;
+  static const double _shieldToLabel = 148 - 105; // shield + gap
+  static const double _englishLabelWidth = 291 - 148;
+
+  TextStyle _textStyle(BuildContext context) => TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: 13.5,
+        fontWeight: FontWeight.w600,
+        letterSpacing: connectLabelSpacing(context, 4.5),
+        color: style.dark ? const Color(0xffEBEBEB) : const Color(0xff222222),
+      );
+
+  /// Smallest gap (canvas units) kept between the button border and the
+  /// shield on the left, or the label on the right.
+  static const double _sideMargin = 22;
+
+  /// How wide the label is drawn (canvas units). Shield and label are
+  /// then centred together in the button, as in English, by moving the
+  /// shield by ([_englishLabelWidth] - this) / 2:
+  /// - shorter than CONNECTING (接続中, 连接中, 연결 중, …): the shield moves
+  ///   right;
+  /// - longer (YHTEYDEN MUODOSTAMINEN, ĐANG KẾT NỐI, …): the shield moves
+  ///   left, down to [_sideMargin] from the border; a label that still
+  ///   doesn't fit with that margin on both sides shrinks.
+  double _labelWidth(BuildContext context, String text, double width) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: _textStyle(context)),
+      maxLines: 1,
+      textDirection: Directionality.of(context),
+    )..layout();
+    final textWidth = painter.width * _canvasWidth / width;
+    painter.dispose();
+    const maxLabel = _canvasWidth - 2 * _sideMargin - _shieldToLabel;
+    return textWidth < maxLabel ? textWidth : maxLabel;
+  }
 
   @override
   Widget build(BuildContext context) {
     final s = style;
+    final text = context.l10n.homeConnectingButton;
     return SizedBox(
       height: 51,
       child: LayoutBuilder(builder: (context, box) {
+        final width = box.maxWidth;
+        final labelWidth = _labelWidth(context, text, width);
+        final shift = (_englishLabelWidth - labelWidth) / 2;
+        final scale = width / _canvasWidth;
+        final labelLeft = (_shieldLeft + shift + _shieldToLabel) * scale;
         return Stack(
           fit: StackFit.expand,
           children: [
@@ -829,25 +905,35 @@ class _ConnectingButton extends StatelessWidget {
               fit: BoxFit.fill,
               repeat: true,
               frameRate: FrameRate.max,
+              // Both shield layers move together with the label.
+              delegates: shift.abs() < 0.5
+                  ? null
+                  : LottieDelegates(values: [
+                      ValueDelegate.transformPosition(
+                          const ['Logo · colour (breathe)'],
+                          value: Offset(shift, 0)),
+                      ValueDelegate.transformPosition(
+                          const ['Logo · grey'],
+                          value: Offset(shift, 0)),
+                    ]),
             ),
-            Padding(
-              padding: EdgeInsets.only(
-                  left: box.maxWidth * _labelStart / _canvasWidth),
+            Positioned(
+              left: labelLeft,
+              // +1 so rounding never makes a label that fits shrink.
+              width: labelWidth * scale + 1,
+              top: 0,
+              bottom: 0,
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: Text(
-                  'CONNECTING',
-                  maxLines: 1,
-                  overflow: TextOverflow.fade,
-                  softWrap: false,
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 4.5,
-                    color: s.dark
-                        ? const Color(0xffEBEBEB)
-                        : const Color(0xff222222),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    text,
+                    maxLines: 1,
+                    softWrap: false,
+                    textDirection: Directionality.of(context),
+                    style: _textStyle(context),
                   ),
                 ),
               ),
@@ -856,6 +942,23 @@ class _ConnectingButton extends StatelessWidget {
         );
       }),
     );
+  }
+}
+
+/// Letter spacing for the CONNECT / CONNECTING labels. The wide spacing of
+/// the design suits Latin capitals; Arabic letters must stay joined and
+/// Thai marks attached, and CJK / Korean glyphs are already wide.
+double connectLabelSpacing(BuildContext context, double latin) {
+  switch (Localizations.localeOf(context).languageCode) {
+    case 'ar':
+    case 'th':
+      return 0;
+    case 'ja':
+    case 'zh':
+    case 'ko':
+      return latin / 3;
+    default:
+      return latin;
   }
 }
 
